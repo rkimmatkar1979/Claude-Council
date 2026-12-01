@@ -23,7 +23,7 @@ the practice leads the decision actually needs.
 
 | Role | Model | Tools | Agent type |
 | --- | --- | --- | --- |
-| Workstream consultants | `sonnet` | Read, Grep, Glob, Bash (calc.py only) | `council-consultant` |
+| Workstream consultants | `sonnet` | Read, Grep, Glob, Bash (calc.py and guardrails.py submit only) | `council-consultant` |
 | Research Analyst | `haiku` | Read, Grep, Glob, WebSearch, WebFetch | `council-researcher` |
 | Quality Reviewer | `sonnet` | Read, Grep, Glob, Bash (calc.py only) | `council-reviewer` |
 | Challenge Partner | `opus` | Read, Grep, Glob | `council-reviewer` |
@@ -32,8 +32,8 @@ the practice leads the decision actually needs.
 If the `council-*` agent types are installed (see README), use them: their
 tool lists are enforced by Claude Code. Otherwise use `general-purpose`, pass
 the model in the Agent call, and include the tool rules in the prompt.
-No consultant writes files except through `calc.py --ledger`. The Partner
-writes all deliverables.
+No consultant writes files except through `calc.py --ledger` and
+`guardrails.py submit`. The Partner writes all deliverables.
 
 ---
 
@@ -151,6 +151,8 @@ You are the {ROLE} on a consulting engagement for an AI and technology consultan
 {list, with one line on why each fits}
 
 ## Evidence register (cite these IDs; do not invent new S-IDs)
+Use the shared value drivers (assumptions with ranges) for any value or cost
+model. Do not create your own version of a shared driver.
 {sources S1..Sn with one-line summaries; assumptions A1..An}
 
 ## Client context (already redacted)
@@ -160,7 +162,12 @@ You are the {ROLE} on a consulting engagement for an AI and technology consultan
 Allowed: Read, Grep, Glob, and Bash ONLY to run:
   python3 {SKILL_DIR}/scripts/calc.py OPERATION 'JSON' --ledger {ENGAGEMENT_DIR}/calc-ledger.jsonl --label "..." --basis S1,A2
 Run `python3 {SKILL_DIR}/scripts/calc.py list` to see operations.
-Do not write or edit files. Do not browse the web.
+and Bash to hand in your work (once, at the end):
+  python3 {SKILL_DIR}/scripts/guardrails.py submit {ENGAGEMENT_DIR} {ROLE_SLUG} <<'EOF'
+  <your full report and JSON handoff>
+  EOF
+If submit returns errors, fix them and submit again (max 2 retries).
+Do not write or edit files any other way. Do not browse the web.
 
 ## Accuracy protocol
 {full text of accuracy-protocol.md}

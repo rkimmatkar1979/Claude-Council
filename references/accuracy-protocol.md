@@ -35,6 +35,10 @@ about 410k [E:C-3fa9c1]". Use `expr` for one-off formulas, and `scenarios` or
 
 ## 3. Ranges, not false precision
 
+Use the engagement's shared value drivers (assumptions with downside / base /
+upside ranges) whenever your model needs them, and cite their A-IDs. Only
+create a NEW-# assumption for an input no shared driver covers.
+
 For uncertain quantities, compute a base, downside and upside case
 (`scenarios`) and present the range with the most likely value.
 

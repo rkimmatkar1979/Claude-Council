@@ -104,10 +104,19 @@ Read `references/sector-playbooks.md`, `references/practice-playbooks.md` and
    practice/sector seats in Full; 3 seats in Quick). Write the Sector Expert
    persona if staffed.
 
-## Phase 3: Issue tree
+## Phase 3: Issue tree and shared drivers
 
 Split the key question into **3-5 MECE sub-questions** and state a **starting
 hypothesis**. Map each branch to an owner; every branch needs one.
+
+Then fix the **shared value drivers**: the 2-4 uncertain inputs that several
+consultants will need (e.g. share of tickets in scope, % time saved, adoption
+ramp, vendor price band). Add each to `evidence.json` as an assumption with a
+downside / base / upside range, e.g.
+`{"id": "A4", "text": "Share of tickets answerable from documents", "range": {"downside": 0.3, "base": 0.5, "upside": 0.65}}`.
+Every consultant must use these A-IDs instead of inventing their own versions;
+otherwise each workstream builds a different value model and the numbers
+cannot be reconciled.
 
 ## Phase 4: Workstreams (parallel)
 
@@ -117,11 +126,15 @@ hypothesis**. Map each branch to an owner; every branch needs one.
 3. Dispatch all consultants **in one message with parallel Agent calls**
    (`subagent_type: council-consultant` if installed, else `general-purpose`;
    `model: sonnet`).
-4. For each result, save the Markdown report to `ENG/workstreams/<role-slug>.md`.
-   Then take the JSON handoff, replace `NEW-#` assumption IDs with the next
-   `A#` IDs (adding them to `evidence.json`), and save it to
-   `ENG/workstreams/<role-slug>.json`. If a consultant returned no valid JSON,
-   build it from their report yourself and note that in the workpapers.
+4. Each consultant hands in its own work by piping its report into
+   `python3 SKILL_DIR/scripts/guardrails.py submit ENG <role-slug>`. The script
+   validates the JSON handoff against the evidence register and ledger, returns
+   errors to the consultant to fix, and writes only
+   `ENG/workstreams/<role-slug>.md` and `.json`. Consultants never need a Write tool.
+   If a consultant could not submit, submit its returned report yourself.
+5. Run `python3 SKILL_DIR/scripts/guardrails.py promote ENG` to turn every
+   consultant's `NEW-#` assumptions into global `A#` IDs, so that IDs from
+   different consultants never collide.
 
 ## Phase 5: Close the gaps (abstention handling)
 

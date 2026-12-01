@@ -10,6 +10,9 @@ Commands:
   budget DIR --mode full|quick --agents N
                                 Reserve N agent runs. Fails once the engagement cap is hit.
   budget DIR --fix-loop         Reserve one validator fix loop (max 2).
+  submit DIR SLUG < report.md   Validate a consultant's report + JSON handoff and save it to
+                                DIR/workstreams/SLUG.md/.json. Errors are returned to the agent.
+  promote DIR                   Turn every NEW-# assumption into a global A# ID in evidence.json.
   check DIR                     Validate an engagement folder before it is delivered.
                                 Exit 0 = pass, 1 = errors that must be fixed.
 
@@ -290,33 +293,8 @@ def check(directory: str) -> int:
         ws = _load_json(path, errors)
         if not isinstance(ws, dict):
             continue
-        for key, typ in WORKSTREAM_REQUIRED.items():
-            if key not in ws:
-                errors.append(f"{name}: missing '{key}'")
-            elif not isinstance(ws[key], typ):
-                errors.append(f"{name}: '{key}' has wrong type")
-        status = ws.get("status")
-        if status not in ("OK", "INSUFFICIENT_DATA"):
-            errors.append(f"{name}: status must be OK or INSUFFICIENT_DATA")
-        statuses[name] = str(status)
-        if status == "INSUFFICIENT_DATA" and not ws.get("missing_data"):
-            errors.append(f"{name}: INSUFFICIENT_DATA requires a non-empty missing_data list")
-        if ws.get("confidence") not in ("High", "Medium", "Low"):
-            errors.append(f"{name}: confidence must be High, Medium or Low")
-        for opt, crit in (ws.get("scores") or {}).items():
-            for c, v in (crit or {}).items():
-                if v is not None and (not isinstance(v, int) or not 1 <= v <= 5):
-                    errors.append(f"{name}: score {opt}/{c} must be an integer 1-5 or null")
-        for cid in ws.get("calc_ids") or []:
-            if cid not in ledger:
-                errors.append(f"{name}: calc id {cid} not found in calc-ledger.jsonl")
-        for idx, claim in enumerate(ws.get("claims") or []):
-            if not isinstance(claim, dict) or "text" not in claim or "tag" not in claim:
-                errors.append(f"{name}: claim {idx} needs 'text' and 'tag'")
-                continue
-            errors.extend(f"{name}: {e}" for e in
-                          _check_tags(f"{claim['tag']} {claim['text']}", sources, assumptions, ledger,
-                                      require_tag=True))
+        errors.extend(validate_handoff(ws, name, sources, assumptions, ledger))
+        statuses[name] = str(ws.get("status"))
     if not statuses:
         errors.append("no workstream handoffs found in workstreams/*.json")
 
@@ -383,6 +361,155 @@ def check(directory: str) -> int:
         },
     }
     return _emit(report, 0 if not errors else 1)
+
+
+def validate_handoff(ws: dict, name: str, sources: dict, assumptions: dict, ledger: dict) -> list[str]:
+    """Validate one consultant JSON handoff. Returns a list of error strings."""
+    errors: list[str] = []
+    for key, typ in WORKSTREAM_REQUIRED.items():
+        if key not in ws:
+            errors.append(f"{name}: missing '{key}'")
+        elif not isinstance(ws[key], typ):
+            errors.append(f"{name}: '{key}' has wrong type")
+    status = ws.get("status")
+    if status not in ("OK", "INSUFFICIENT_DATA"):
+        errors.append(f"{name}: status must be OK or INSUFFICIENT_DATA")
+    if status == "INSUFFICIENT_DATA" and not ws.get("missing_data"):
+        errors.append(f"{name}: INSUFFICIENT_DATA requires a non-empty missing_data list")
+    if ws.get("confidence") not in ("High", "Medium", "Low"):
+        errors.append(f"{name}: confidence must be High, Medium or Low")
+    for opt, crit in (ws.get("scores") or {}).items():
+        for c, v in (crit or {}).items():
+            if v is not None and (isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= 5):
+                errors.append(f"{name}: score {opt}/{c} must be an integer 1-5 or null")
+    for cid in ws.get("calc_ids") or []:
+        if cid not in ledger:
+            errors.append(f"{name}: calc id {cid} not found in calc-ledger.jsonl")
+    for idx, claim in enumerate(ws.get("claims") or []):
+        if not isinstance(claim, dict) or "text" not in claim or "tag" not in claim:
+            errors.append(f"{name}: claim {idx} needs 'text' and 'tag'")
+            continue
+        errors.extend(f"{name}: {e}" for e in
+                      _check_tags(f"{claim['tag']} {claim['text']}", sources, assumptions, ledger,
+                                  require_tag=True))
+    return errors
+
+
+def load_registers(directory: str, errors: list[str]) -> tuple[dict, dict, dict]:
+    """Load (sources, assumptions, ledger) from an engagement folder."""
+    evidence = _load_json(os.path.join(directory, "evidence.json"), errors) or {}
+    if not isinstance(evidence, dict):
+        evidence = {}
+    sources = {s.get("id"): s for s in evidence.get("sources", []) if isinstance(s, dict)}
+    assumptions = {a.get("id"): a for a in evidence.get("assumptions", []) if isinstance(a, dict)}
+    ledger: dict[str, dict] = {}
+    path = os.path.join(directory, "calc-ledger.jsonl")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            for n, line in enumerate(fh, 1):
+                if not line.strip():
+                    continue
+                try:
+                    rec = json.loads(line)
+                    ledger[rec["id"]] = rec
+                except (json.JSONDecodeError, KeyError):
+                    errors.append(f"calc-ledger.jsonl line {n} is malformed")
+    return sources, assumptions, ledger
+
+
+JSON_FENCE_RE = re.compile(r"```json\s*\n(.*?)\n```", re.S)
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9\-]{1,60}$")
+NEW_ID_RE = re.compile(r"\bNEW-(\d+)\b")
+
+
+def submit(directory: str, slug: str, text: str) -> int:
+    """Store a consultant's report + JSON handoff after validating it.
+
+    Lets tool-restricted agents hand in work without a Write tool: the only
+    files they can create are ENG/workstreams/<slug>.md and .json.
+    """
+    if not SLUG_RE.match(slug):
+        return _emit({"ok": False, "errors": ["slug must be lowercase letters, digits and hyphens"]}, 1)
+    errors: list[str] = []
+    sources, assumptions, ledger = load_registers(directory, errors)
+    blocks = JSON_FENCE_RE.findall(text)
+    if not blocks:
+        return _emit({"ok": False, "errors": ["no ```json handoff block found at the end of the report"]}, 1)
+    try:
+        ws = json.loads(blocks[-1])
+    except json.JSONDecodeError as exc:
+        return _emit({"ok": False, "errors": [f"handoff is not valid JSON: {exc}"]}, 1)
+    if not isinstance(ws, dict):
+        return _emit({"ok": False, "errors": ["handoff must be a JSON object"]}, 1)
+    # NEW-# assumptions declared in this handoff count as resolvable until promoted.
+    local = dict(assumptions)
+    for a in ws.get("assumptions") or []:
+        if isinstance(a, dict) and isinstance(a.get("id"), str):
+            local[a["id"]] = a
+    errors += validate_handoff(ws, slug, sources, local, ledger)
+    for label, value in find_pii(text):
+        errors.append(f"possible {label} in report ({value[:4]}...); remove it")
+    if errors:
+        return _emit({"ok": False, "errors": errors,
+                      "action": "fix these issues and submit again; nothing was saved"}, 1)
+    out_dir = os.path.join(directory, "workstreams")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, slug + ".md"), "w", encoding="utf-8") as fh:
+        fh.write(text)
+    with open(os.path.join(out_dir, slug + ".json"), "w", encoding="utf-8") as fh:
+        json.dump(ws, fh, indent=2)
+    return _emit({"ok": True, "saved": [f"workstreams/{slug}.md", f"workstreams/{slug}.json"],
+                  "claims": len(ws.get("claims") or []), "status": ws.get("status")}, 0)
+
+
+def promote(directory: str) -> int:
+    """Give every NEW-# assumption in the handoffs a global A# ID.
+
+    Updates evidence.json and rewrites NEW-# references in each workstream's
+    .json and .md, so IDs from different consultants never collide.
+    """
+    errors: list[str] = []
+    ev_path = os.path.join(directory, "evidence.json")
+    evidence = _load_json(ev_path, errors)
+    if not isinstance(evidence, dict):
+        return _emit({"ok": False, "errors": errors or ["evidence.json invalid"]}, 1)
+    evidence.setdefault("assumptions", [])
+    used = [int(a["id"][1:]) for a in evidence["assumptions"]
+            if isinstance(a.get("id"), str) and ASSUMPTION_ID_RE.match(a["id"])]
+    next_id = max(used, default=0) + 1
+    mapping: dict[str, dict[str, str]] = {}
+    for path in sorted(glob.glob(os.path.join(directory, "workstreams", "*.json"))):
+        slug = os.path.splitext(os.path.basename(path))[0]
+        ws = _load_json(path, errors)
+        if not isinstance(ws, dict):
+            continue
+        local: dict[str, str] = {}
+        for a in ws.get("assumptions") or []:
+            if isinstance(a, dict) and isinstance(a.get("id"), str) and NEW_ID_RE.fullmatch(a["id"]):
+                aid = f"A{next_id}"
+                next_id += 1
+                local[a["id"]] = aid
+                evidence["assumptions"].append({
+                    "id": aid, "text": a.get("text", ""),
+                    "impact_if_wrong": a.get("impact_if_wrong", ""), "raised_by": ws.get("role", slug)})
+        if not local:
+            continue
+        mapping[slug] = local
+
+        def swap(m: re.Match[str], local: dict[str, str] = local) -> str:
+            return local.get(m.group(0), m.group(0))
+        for ext in (".json", ".md"):
+            fpath = os.path.join(directory, "workstreams", slug + ext)
+            if os.path.exists(fpath):
+                with open(fpath, encoding="utf-8") as fh:
+                    content = fh.read()
+                with open(fpath, "w", encoding="utf-8") as fh:
+                    fh.write(NEW_ID_RE.sub(swap, content))
+    if errors:
+        return _emit({"ok": False, "errors": errors}, 1)
+    with open(ev_path, "w", encoding="utf-8") as fh:
+        json.dump(evidence, fh, indent=2)
+    return _emit({"ok": True, "mapping": mapping, "assumptions_total": len(evidence["assumptions"])}, 0)
 
 
 def _check_tags(text: str, sources: dict, assumptions: dict, ledger: dict,
@@ -467,6 +594,10 @@ def main(argv: list[str]) -> int:
         return budget(directory, mode, agents, fix)
     if cmd == "check" and rest:
         return check(rest[0])
+    if cmd == "submit" and len(rest) == 2:
+        return submit(rest[0], rest[1], sys.stdin.read())
+    if cmd == "promote" and rest:
+        return promote(rest[0])
     print(__doc__)
     return 2
 
