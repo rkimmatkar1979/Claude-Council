@@ -38,6 +38,9 @@ Redactions applied: {{REDACTIONS}}
 ### Objective, constraints and success criteria
 {{CRITERIA}}
 
+### Criteria weights re-confirmed after clarifications (old -> new, source)
+{{WEIGHT_CHANGES}}
+
 ### Clarifying questions asked and answers
 {{CLARIFICATIONS}}
 
@@ -57,7 +60,7 @@ Redactions applied: {{REDACTIONS}}
 
 ## 5. Issue tree
 
-**Starting hypothesis:** {{HYPOTHESIS}}
+**Starting hypothesis (not shown to consultants):** {{HYPOTHESIS}}
 
 {{ISSUE_TREE}}
 
@@ -68,7 +71,8 @@ Redactions applied: {{REDACTIONS}}
 ### Gap handling (INSUFFICIENT_DATA items and how each was resolved)
 {{GAP_HANDLING}}
 
-### Calculation ledger summary (ID, label, key result)
+### Calculation ledger summary
+<!-- Paste the output of: python3 SKILL_DIR/scripts/guardrails.py ledger ENG -->
 {{CALCULATIONS}}
 
 ## 7. Red Team
@@ -90,7 +94,7 @@ Redactions applied: {{REDACTIONS}}
 
 {{VALIDATION}}
 
-Agent budget used: {{BUDGET}}
+Budget used (from `guardrails.py budget ENG --status`): {{BUDGET}}
 
 ---
 

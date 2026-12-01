@@ -20,7 +20,7 @@ is released only when every number and claim traces back to evidence.
 
 <img src="docs/images/sample-brief-top.png" alt="Executive brief produced by Consulting Council" width="820">
 
-<sub>The first screen of a real executive brief from the <a href="examples/rag-assistant-insurer/">sample engagement</a>.</sub>
+<sub>The first screen of the executive brief from the <a href="examples/rag-assistant-insurer/">sample engagement</a>. It was recorded with v1, which produced an HTML page; briefs are now short Markdown documents.</sub>
 
 </div>
 
@@ -100,6 +100,9 @@ manufacturing and public sector.
 | **Zero LLM math** | Agents never do arithmetic in text. TCO, NPV, IRR, ROI, payback, unit economics, sensitivity, scenarios and the scoring matrix all run in `calc.py`. Every result gets a stable ID in a ledger. | `scripts/calc.py`, validator |
 | **Claim-to-source binding** | Every claim is tagged: `[F:S2]` fact with a source, `[E:C-3fa9c1]` calculated estimate, `[A:A1]` assumption, `[K]` general knowledge. Unknown IDs fail validation. | `guardrails.py check` |
 | **Number matching** | If a paragraph cites a calculation, its numbers must match that calculation's inputs or outputs. | `guardrails.py check` |
+| **Break-evens by solver** | "At what price or volume does the winner change?" is solved with `calc.py solve`, not by trial and error. | `scripts/calc.py` |
+| **Value realism** | Time saved (capacity) is reported separately from money (cash). An adoption ramp is required, and billable staff are costed at the revenue they would have earned. | protocol, Red Team, brief section |
+| **No anchoring** | Consultants never see the Partner's starting hypothesis, and the Red Team checks whether they converged anyway. | SKILL.md, red-team.md |
 | **Structured handoffs** | Consultants hand in a report plus a JSON handoff through `guardrails.py submit`, which validates it on the spot and sends errors back. `promote` gives every consultant's new assumptions a unique ID. | `submit`, `promote`, `check` |
 | **Shared value drivers** | The Partner fixes the key uncertain inputs as ranged assumptions before dispatch, so the consultants can't build competing value models. | SKILL.md, protocol |
 | **Abstention over guessing** | Consultants return `INSUFFICIENT_DATA` instead of making things up. A gap that isn't disclosed fails validation. | protocol + validator |
@@ -200,7 +203,7 @@ Each engagement writes `./engagements/<timestamp>-<slug>/`:
 
 | File | Contents |
 | --- | --- |
-| `executive-brief.html` | Governing thought, recommendation, "do this first", three key arguments, options scoring, risks, assumptions to validate, 30/60/90-day plan, disagreements, Red Team challenges, verify-before-acting list, data gaps, evidence register |
+| `executive-brief.md` | A short Markdown document containing the governing thought, recommendation, "do this first", three key arguments, cash vs capacity, options scoring, risks, assumptions to validate, 30/60/90-day plan, disagreements, Red Team challenges, verify-before-acting list, data gaps and evidence register. It reads well on GitHub or in any editor and converts to Word or PDF. |
 | `workpapers.md` | Full audit trail: scoping, staffing, issue tree, every workstream report, gap handling, Red Team, corrections adopted or rejected, and the validator result |
 | `evidence.json` | Every source (S#) and assumption (A#) |
 | `calc-ledger.jsonl` | Every calculation with its inputs, outputs and stable ID |
@@ -214,6 +217,7 @@ The scripts can also be used on their own:
 python3 scripts/calc.py list
 python3 scripts/calc.py tco '{"years":3,"rate":0.08,"options":{"Build":{"upfront":250000,"annual":120000},"Buy":{"upfront":20000,"annual":[150000,160000,170000]}}}'
 python3 scripts/calc.py score_matrix '{"weights":{"Cost":40,"Speed":30,"Control":30},"scores":{"Build":{"Cost":2,"Speed":2,"Control":5},"Buy":{"Cost":4,"Speed":5,"Control":2}}}'
+python3 scripts/calc.py solve '{"expression":"users*12*price-120000","vars":{"users":300},"solve_for":"price","bounds":[0,1000]}'
 python3 scripts/guardrails.py redact notes.txt
 ```
 
@@ -236,7 +240,7 @@ python3 scripts/guardrails.py redact notes.txt
 ├── scripts/
 │   ├── calc.py                     Deterministic calculator + ledger
 │   └── guardrails.py               Redaction, budget breaker, submit/promote, deliverable validator
-├── assets/templates/               Executive brief (HTML) and workpapers (Markdown)
+├── assets/templates/               Executive brief and workpapers (Markdown)
 ├── examples/                       A complete sample engagement
 ├── docs/images/                    Diagrams and screenshots used in this README
 └── tests/                          Unit and guardrail tests (stdlib unittest)

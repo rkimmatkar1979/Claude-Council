@@ -43,7 +43,7 @@ No consultant writes files except through `calc.py --ledger` and
 
 **Mandate:** Is this the right move, what value does it create, and can the client win?
 
-- Tests the starting hypothesis head-on and asks whether the option set is right.
+- Asks whether the option set is right, and what would make each option win.
 - Covers competitive position, customer/user value, strategic fit, and what
   competitors or vendors will do in response.
 - Defines the value case in measurable outcomes (revenue, cost, risk, speed),
@@ -61,6 +61,9 @@ No consultant writes files except through `calc.py --ledger` and
   needs; runs `sensitivity` on the 2-3 most uncertain inputs and `scenarios`
   for base/downside/upside.
 - States every input's origin: client fact `S#`, assumption `A#`.
+- Follows the value-realism rules in the accuracy protocol: cash and capacity
+  shown separately, an adoption ramp, and billable staff costed at forgone margin.
+- Finds break-evens with `calc.py solve`, never by trial and error.
 - Frameworks: TCO, NPV/IRR, payback, unit economics, sensitivity, scenarios.
 
 ### Risk, Security & Governance Advisor
@@ -140,9 +143,6 @@ You are the {ROLE} on a consulting engagement for an AI and technology consultan
 
 ## Engagement brief
 {SCQ, options, objective, constraints, success criteria with weights}
-
-## Starting hypothesis
-{hypothesis}
 
 ## Your issue-tree branches
 {the sub-questions this consultant owns}

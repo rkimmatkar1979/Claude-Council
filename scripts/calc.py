@@ -377,6 +377,47 @@ def op_cagr(i: dict) -> dict:
     return {"cagr": (end / start) ** (1 / periods) - 1}
 
 
+def op_solve(i: dict) -> dict:
+    """Break-even solver: find the value of one variable that makes an expression hit a target.
+
+    Inputs: expression, vars (all other variables), solve_for, target (default 0),
+    bounds [low, high]. Example: the licence price at which Assemble and Buy
+    have equal 3-year net value. Uses bisection; the expression must cross the
+    target between the bounds.
+    """
+    expression = _req(i, "expression")
+    var = _req(i, "solve_for")
+    target = _num(i.get("target", 0), "target")
+    bounds = _req(i, "bounds")
+    if not isinstance(bounds, list) or len(bounds) != 2:
+        raise CalcError("'bounds' must be [low, high]")
+    lo, hi = (_num(b, "bounds") for b in bounds)
+    base = dict(i.get("vars", {}))
+
+    def f(x: float) -> float:
+        return safe_eval(expression, {**base, var: x}) - target
+
+    f_lo, f_hi = f(lo), f(hi)
+    if f_lo == 0:
+        return {"solution": lo, "solve_for": var, "target": target}
+    if f_hi == 0:
+        return {"solution": hi, "solve_for": var, "target": target}
+    if f_lo * f_hi > 0:
+        return {"solution": None, "solve_for": var, "target": target,
+                "note": "expression does not cross the target within the bounds",
+                "value_at_low": f_lo + target, "value_at_high": f_hi + target}
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        f_mid = f(mid)
+        if abs(f_mid) < 1e-9 or (hi - lo) < 1e-12:
+            break
+        if f_lo * f_mid < 0:
+            hi = mid
+        else:
+            lo, f_lo = mid, f_mid
+    return {"solution": (lo + hi) / 2, "solve_for": var, "target": target}
+
+
 OPERATIONS: dict[str, Callable[[dict], dict]] = {
     "expr": op_expr,
     "npv": op_npv,
@@ -391,6 +432,7 @@ OPERATIONS: dict[str, Callable[[dict], dict]] = {
     "score_matrix": op_score_matrix,
     "growth": op_growth,
     "cagr": op_cagr,
+    "solve": op_solve,
 }
 
 # --------------------------------------------------------------------------
@@ -408,12 +450,15 @@ def _round(obj: Any) -> Any:
     return obj
 
 
-def calc_id(op: str, inputs: dict) -> str:
-    """Stable ID: same operation and inputs always give the same ID."""
-    digest = hashlib.sha1(
-        (op + json.dumps(inputs, sort_keys=True, separators=(",", ":"))).encode()
-    ).hexdigest()
-    return "C-" + digest[:6]
+def calc_id(op: str, inputs: dict, label: str | None = None, by: str | None = None) -> str:
+    """Stable ID: the same operation, inputs, label and author always give the same ID.
+
+    Including the label and author means two calculations that happen to share
+    inputs but mean different things get different IDs.
+    """
+    key = json.dumps({"op": op, "inputs": inputs, "label": label or "", "by": by or ""},
+                     sort_keys=True, separators=(",", ":"))
+    return "C-" + hashlib.sha1(key.encode()).hexdigest()[:6]
 
 
 def run(op: str, inputs: dict, label: str | None = None,
@@ -423,7 +468,7 @@ def run(op: str, inputs: dict, label: str | None = None,
     if not isinstance(inputs, dict):
         raise CalcError("inputs must be a JSON object")
     result = _round(OPERATIONS[op](inputs))
-    record = {"id": calc_id(op, inputs), "op": op, "label": label, "basis": basis or [],
+    record = {"id": calc_id(op, inputs, label, by), "op": op, "label": label, "basis": basis or [],
               "inputs": inputs, "result": result}
     if by:
         record["by"] = by

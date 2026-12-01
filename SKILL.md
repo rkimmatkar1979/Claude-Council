@@ -33,7 +33,7 @@ If no Python is available, tell the client the guardrails cannot run and stop.
 
 | Rule | How it is enforced |
 | --- | --- |
-| **Zero LLM math** | All arithmetic via `scripts/calc.py` with `--ledger`. The validator rejects `[E]` claims that carry numbers without a calc ID, and flags numbers that do not match the cited calculation. |
+| **Zero LLM math** | All arithmetic via `scripts/calc.py` with `--ledger`, break-evens via `solve`. The validator rejects `[E]` claims that carry numbers without a calc ID, and flags numbers that do not match the cited calculation. |
 | **Structured handoffs** | Every consultant returns a JSON handoff (format in `references/accuracy-protocol.md`). The validator checks its fields, statuses, scores and calc IDs. |
 | **Claim-to-source binding** | Claims are tagged `[F:S#]`, `[E:C-…]`, `[A:A#]`, `[K]`. Every ID must exist in `evidence.json` or the ledger. |
 | **Tool whitelisting** | Consultants run as `council-consultant` / `council-reviewer` / `council-researcher` agent types with fixed tool lists (installed from `agents/`). No consultant writes files. |
@@ -84,11 +84,19 @@ answer directly instead. If unsure, ask once: "Full consulting review, or a quic
    question), the options (add an obvious missing one such as "do nothing",
    "phased" or "pilot first"), the objective, the constraints, and 3-6 success
    criteria with weights summing to 100.
-7. If information that would change the answer is missing (budget, team size,
-   timeline, current metrics, data sensitivity, risk appetite), ask the client
-   **at most 3** questions in one message and wait. Record the answers as
-   `clarification` sources. If the client says "just run it", record the gaps as
-   assumptions `A1..An` in `evidence.json` instead.
+7. **Thin-input check.** Count how many of these the request gives: who uses
+   or is affected, and how many (users, customers, volume); budget; timeline;
+   a current baseline (cost, time, metric); hard constraints. If fewer than 3,
+   tell the client in one line that most of the output will rest on
+   assumptions. Suggest that they add detail, or that you run Quick mode.
+8. **Ask about value drivers first.** If information that would change the
+   answer is missing, ask the client **at most 3** questions in one message and
+   wait. Choose the questions by impact: first the inputs that size the value
+   or cost (how many users, how often, for what; price or rate; billable vs
+   non-billable staff), then constraints, then preferences. Never spend a
+   question on something less decisive while a value driver is unknown.
+   Record the answers as `clarification` sources. If the client says
+   "just run it", record the gaps as assumptions `A1..An` in `evidence.json`.
 
 ## Phase 2: Classify and select
 
@@ -108,6 +116,11 @@ Read `references/sector-playbooks.md`, `references/practice-playbooks.md` and
 Split the key question into **3-5 MECE sub-questions** and state a **starting
 hypothesis**. Map each branch to an owner; every branch needs one.
 
+Write the starting hypothesis **only** to `ENG/partner-notes.md`. Never put it
+in a consultant prompt or in a file consultants read. In two test runs, every
+consultant converged on the Partner's hypothesis when they could see it. Only
+the Partner and the Red Team see it.
+
 Then fix the **shared value drivers**: the 2-4 uncertain inputs that several
 consultants will need (e.g. share of tickets in scope, % time saved, adoption
 ramp, vendor price band). Add each to `evidence.json` as an assumption with a
@@ -122,6 +135,7 @@ cannot be reconciled.
 1. Approve the dispatch: `guardrails.py budget ENG --agents <N>`. If refused, do not dispatch.
 2. Build each prompt from the wrapper in `references/team.md`, including the
    full `references/accuracy-protocol.md` text and the evidence register.
+   Leave out the starting hypothesis, and do not hint at which option you favour.
 3. Dispatch all consultants **in one message with parallel Agent calls**
    (`subagent_type: council-consultant` if installed, else `general-purpose`;
    `model: sonnet`).
@@ -150,6 +164,13 @@ If new evidence changes a branch materially and the budget allows, re-dispatch
 that one consultant with the new evidence. Everything still open goes to
 **Data gaps and limitations**. Never fill a gap by guessing.
 
+**Re-confirm the criteria weights** once the clarifications are in. If an
+answer changes how much a criterion matters (e.g. "client demand is general
+interest only" lowers a "sellable capability" criterion), adjust the weights
+now, before scoring. Record old weights, new weights and the source ID that
+justified the change in `ENG/partner-notes.md` and the workpapers. Never change
+weights after seeing the scores.
+
 ## Phase 6: Red Team (Full mode)
 
 Read `references/red-team.md`. Approve `--agents 2`, then dispatch the Challenge
@@ -160,13 +181,19 @@ to `ENG/workstreams/red-team-*.md`. In Quick mode, apply both checklists yoursel
 ## Phase 7: Partner synthesis
 
 Follow `references/synthesis.md` exactly. Run the options scoring with
-`calc.py score_matrix`. Any number you add yourself also goes through `calc.py`.
+`calc.py score_matrix`, and any break-even with `calc.py solve`. Any number you
+add yourself also goes through `calc.py`.
 
 ## Phase 8: Deliverables and validation
 
-1. Fill `SKILL_DIR/assets/templates/executive-brief.html` and write
-   `ENG/executive-brief.html`. Fill `SKILL_DIR/assets/templates/workpapers.md` and
-   write `ENG/workpapers.md`. HTML-escape client text (`<`, `>`, `&`).
+The brief is a **Markdown document**, not a web page. It is cheaper to
+generate, readable anywhere, and easy to convert to Word or PDF.
+
+1. Fill `SKILL_DIR/assets/templates/executive-brief.md` and write
+   `ENG/executive-brief.md`. Keep it short; detail belongs in the workpapers.
+   Fill `SKILL_DIR/assets/templates/workpapers.md` and write `ENG/workpapers.md`.
+   For the calculation section, paste the output of
+   `python3 SKILL_DIR/scripts/guardrails.py ledger ENG`. Never hand-write it.
    Fill the validator-result fields with `pending` for now.
 2. Validate: `python3 SKILL_DIR/scripts/guardrails.py check ENG`.
    - Exit 0: continue. Read the warnings and fix any that are real.
@@ -174,14 +201,11 @@ Follow `references/synthesis.md` exactly. Run the options scoring with
      the errors (bind or remove the claim; never invent a source to satisfy
      the check), and re-run. If the fix-loop budget is refused, deliver with
      the remaining findings listed under Data gaps and limitations, and tell the client.
-   - Finally replace `pending` with the result (e.g. "passed, 2 warnings") in
-     both files.
-3. Open the brief with the first command that exists: `open` (macOS),
-   `xdg-open` (Linux), `wslview` or `explorer.exe` (WSL), `start ""` (Windows).
-   Otherwise print the path.
-4. Reply in chat (under 200 words): the governing thought, the recommendation,
-   the first action, the overall confidence, the validator result (pass, or
-   pass with N warnings), and both file paths.
+   - Finally replace `pending` with the result (e.g. "passed, 2 warnings"), and
+     fill the budget line from `guardrails.py budget ENG --status`.
+3. Reply in chat (under 200 words): the governing thought, the recommendation,
+   the first action, the overall confidence, the validator result, and the
+   paths of `executive-brief.md` and `workpapers.md`.
 
 ## Non-negotiables
 

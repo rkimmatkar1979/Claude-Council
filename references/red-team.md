@@ -28,9 +28,12 @@ teams be wrong. You did not work on this engagement.
    client test it within two weeks?
 4. Check the framing. Is the key question right? Is an option missing (phased,
    hybrid, buy-then-build, pilot-first)?
-5. Second-order effects: competitor or vendor response, team morale and skills,
+5. Convergence check: consultants did not see the starting hypothesis. If they
+   still all favour the same option, is that because the evidence points there,
+   or because they share an untested assumption? Name it.
+6. Second-order effects: competitor or vendor response, team morale and skills,
    lock-in, technical debt, customer trust.
-6. Technology reality check: is the team assuming a capability (model quality,
+7. Technology reality check: is the team assuming a capability (model quality,
    platform maturity, framework feature) that has not been demonstrated for
    this client?
 
@@ -68,7 +71,11 @@ the consultants). You may not change other consultants' ledger entries.
 4. Coverage. Is any issue-tree branch unanswered, or answered only with [E]
    judgement and no evidence?
 5. Scores. Do any option scores contradict that consultant's own findings?
-6. Abstentions. For each INSUFFICIENT_DATA item, is it genuinely blocking? Is
+   Does any consultant's favoured option contradict its own numbers?
+6. Value realism. Is capacity counted as cash? Is there an adoption ramp? Are
+   billable staff costed at forgone revenue? Is the scale (users, volumes)
+   sourced or invented?
+7. Abstentions. For each INSUFFICIENT_DATA item, is it genuinely blocking? Is
    there another workstream that already answered it?
 
 Return:
@@ -77,6 +84,7 @@ Return:
 ### Cross-workstream contradictions
 ### Coverage gaps
 ### Scoring inconsistencies
+### Value realism
 ### Abstention review
 ### Overall evidence quality: Strong / Adequate / Weak, with one line on why
 Maximum 600 words.
