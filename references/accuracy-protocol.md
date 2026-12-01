@@ -42,7 +42,28 @@ create a NEW-# assumption for an input no shared driver covers.
 For uncertain quantities, compute a base, downside and upside case
 (`scenarios`) and present the range with the most likely value.
 
-## 4. Abstain rather than guess
+## 4. Value realism
+
+Most inflated business cases come from these four mistakes. Avoid them:
+
+- **Cash vs capacity.** Time saved is *capacity*, not cash. It becomes cash
+  only if it turns into billable hours, avoided hires or less overtime, and
+  only to the extent the client says it will. Report the two separately. The
+  base case must not count capacity as cash unless a source says how it will be
+  realised.
+- **Adoption ramp.** Nobody gets full value from day one. Model a ramp (for
+  example 30% / 70% / 90% of users in years 1 / 2 / 3) as a shared driver, or
+  explain why none applies.
+- **Opportunity cost of billable staff.** Pulling a billable consultant or
+  engineer onto an internal project costs the revenue they would have earned
+  (billable rate x hours x utilisation), not their salary, which is paid
+  either way. Non-billable staff are costed at loaded cost. Keep opportunity
+  cost apart from cash spend when checking a cash budget.
+- **Invented scale.** Never invent the number of users, customers or
+  transactions that sizes the whole value case. If the client did not give
+  it, it is a shared driver with a wide range, and the Partner should ask.
+
+## 5. Abstain rather than guess
 
 If a branch you own cannot be answered responsibly, because the evidence is
 missing or conflicts, set `"status": "INSUFFICIENT_DATA"` and list each missing
@@ -53,17 +74,17 @@ item in `missing_data` with:
 
 Still report what you *can* conclude. Partial, honest output beats complete, invented output.
 
-## 5. Confidence
+## 6. Confidence
 
 - **High**: rests mostly on `[F]` and calculated `[E]`; you would be surprised to be wrong.
 - **Medium**: reasonable, but one or two important `[A]` carry it.
 - **Low**: directional only; key inputs missing.
 
-## 6. What would change your mind
+## 7. What would change your mind
 
 Name the one or two pieces of evidence that would reverse your view.
 
-## 7. Verify-before-acting list (technology-specific)
+## 8. Verify-before-acting list (technology-specific)
 
 These facts change fast and models often get them wrong. Unless a dated
 source in the evidence register states them, tag them `[K]` and add them to
@@ -75,7 +96,7 @@ source in the evidence register states them, tag them `[K]` and add them to
 - regulation scope, articles, deadlines and enforcement dates,
 - vendor certifications, regions and service availability.
 
-## 8. Stay in your lane, flag across lanes
+## 9. Stay in your lane, flag across lanes
 
 Answer your own branches fully. Put important observations about other
 workstreams under "Flags for other workstreams".

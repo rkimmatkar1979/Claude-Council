@@ -53,23 +53,83 @@ class BudgetTests(unittest.TestCase):
             self.assertEqual(quiet(guardrails.budget, d, None, 0, True)[0], 1)
 
 
-BRIEF = """<!DOCTYPE html><html><body>
-<h1>Should we build our own RAG platform or buy a managed one?</h1>
-<section><h2>Governing thought</h2><p>Buy the managed platform: about 440 over three years versus 600 to build [E:{tco}].</p>
-<p>Overall confidence: Medium</p></section>
-<section><h2>Recommendation</h2><p>Buy, provided the vendor passes the security review [A:A1].</p></section>
-<section><h2>Do this first</h2><p>Run a two-week pilot on the support knowledge base.</p></section>
-<section><h2>Options scoring</h2><table><tr><th>Criterion</th><th>Build</th><th>Buy</th></tr>
-<tr><td>Cost (40%)</td><td>2</td><td>4</td></tr></table><p>Scores from [E:{score}].</p></section>
-<section><h2>Key arguments</h2><ol><li>Three-year cost is about 440 for Buy versus 600 for Build [E:{tco}].</li>
-<li>The team has 2 platform engineers today [F:S1].</li></ol></section>
-<section><h2>Risks and mitigations</h2><p>Vendor lock-in; mitigate with an export clause [E].</p></section>
-<section><h2>Assumptions to validate</h2><p>Vendor passes security review [A:A1].</p></section>
-<section><h2>Verify before acting</h2><p>Vendor list price per seat [K].</p></section>
-<section><h2>Data gaps and limitations</h2><p>{gaps}</p></section>
-<section><h2>Evidence register</h2><p>S1 client message; A1 security review.</p></section>
-<footer>This is decision support, not legal, tax, medical or investment advice.</footer>
-</body></html>"""
+BRIEF = """# Should we build our own RAG platform or buy a managed one?
+
+**Overall confidence: Medium**
+
+## Governing thought
+
+Buy the managed platform: about 440 over three years versus 600 to build [E:{tco}].
+
+## Recommendation
+
+Buy, provided the vendor passes the security review [A:A1].
+
+## Do this first
+
+Run a two-week pilot on the support knowledge base.
+
+## Why: three key arguments
+
+1. Three-year cost is about 440 for Buy versus 600 for Build [E:{tco}].
+2. The team has 2 platform engineers today [F:S1].
+
+## Cash vs capacity
+
+Not applicable.
+
+## Options scoring
+
+| Criterion | Build | Buy |
+| --- | --- | --- |
+| Cost (40%) | 2 | 4 |
+
+Scores from [E:{score}].
+
+## Risks and mitigations
+
+- Vendor lock-in; mitigate with an export clause [E].
+
+## Assumptions to validate
+
+- Vendor passes security review [A:A1].
+
+## Verify before acting
+
+- Vendor list price per seat [K].
+
+## Data gaps and limitations
+
+{gaps}
+
+## Evidence register
+
+- S1 client message; A1 security review.
+
+*Decision support, not legal, tax, medical or investment advice.*
+"""
+LEGACY_HTML_BRIEF = """<html><body><h2>Governing thought</h2><p>Buy [E:{tco}] about 440.</p>
+<h2>Recommendation</h2><p>Buy.</p><h2>Do this first</h2><p>Pilot.</p>
+<h2>Options scoring</h2><table><tr><th>x</th></tr><tr><td>2</td></tr></table>
+<h2>Risks and mitigations</h2><p>Lock-in [E].</p><h2>Assumptions to validate</h2><p>A1 [A:A1].</p>
+<h2>Verify before acting</h2><p>Price [K].</p><h2>Data gaps and limitations</h2><p>None.</p>
+<h2>Evidence register</h2><p>S1.</p><p>Confidence: Medium</p>
+<footer>This is decision support, not legal, tax, medical or investment advice.</footer></body></html>"""
+
+
+class LedgerAndStatusTests(unittest.TestCase):
+    def test_ledger_summary_and_status(self):
+        with tempfile.TemporaryDirectory() as d:
+            calc.append_ledger(os.path.join(d, "calc-ledger.jsonl"),
+                               calc.run("roi", {"gain": 150, "cost": 100}, label="Pilot ROI", by="finance"))
+            with open(os.path.join(d, "evidence.json"), "w") as fh:
+                json.dump({"sources": [], "assumptions": []}, fh)
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(guardrails.ledger_summary(d), 0)
+            self.assertIn("(finance): Pilot ROI: {net_benefit: 50, roi: 0.5}", out.getvalue())
+            quiet(guardrails.budget, d, "quick", 2, True)
+            code, st = quiet(guardrails.budget, d, None, 0, False, True)
+            self.assertEqual((st["agents_used"], st["fix_loops_used"]), (2, 1))
 
 
 class CheckTests(unittest.TestCase):
@@ -108,8 +168,8 @@ class CheckTests(unittest.TestCase):
         self.write("workstreams/financial-analyst.json", json.dumps(self.handoff))
 
     def write_brief(self, gaps="None.", extra=""):
-        self.write("executive-brief.html",
-                   BRIEF.format(gaps=gaps, **self.ids).replace("</body>", extra + "</body>"))
+        extra = extra.replace("<p>", "\n\n").replace("</p>", "\n\n")
+        self.write("executive-brief.md", BRIEF.format(gaps=gaps, **self.ids) + extra)
 
     def run_check(self):
         return quiet(guardrails.check, self.dir)
@@ -117,6 +177,21 @@ class CheckTests(unittest.TestCase):
     def test_clean_engagement_passes(self):
         code, out = self.run_check()
         self.assertEqual(code, 0, out["errors"])
+
+    def test_missing_cash_vs_capacity_fails(self):
+        self.write("executive-brief.md", BRIEF.format(gaps="None.", **self.ids).replace("## Cash vs capacity", "## Value"))
+        self.assertTrue(any("Cash vs capacity" in e for e in self.run_check()[1]["errors"]))
+
+    def test_legacy_html_brief_still_validates(self):
+        os.remove(os.path.join(self.dir, "executive-brief.md"))
+        self.write("executive-brief.html", LEGACY_HTML_BRIEF.format(**self.ids))
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out["errors"])
+
+    def test_markdown_table_and_list_blocks(self):
+        blocks = guardrails.markdown_blocks("# H\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\n- item one\n  continued\n\nPara line.")
+        self.assertEqual([k for k, _t, _l in blocks], ["h", "th", "td", "li", "p"])
+        self.assertEqual(blocks[3][1], "item one continued")
 
     def test_invented_source_fails(self):
         self.write_brief(extra="<p>Gartner says 80% of firms use RAG [F:S9].</p>")
@@ -210,10 +285,10 @@ class CheckTests(unittest.TestCase):
 
 class TemplateTests(unittest.TestCase):
     def test_brief_template_has_required_sections(self):
-        path = os.path.join(HERE, "..", "assets", "templates", "executive-brief.html")
+        path = os.path.join(HERE, "..", "assets", "templates", "executive-brief.md")
         with open(path, encoding="utf-8") as fh:
             text = fh.read().lower()
-        for section in guardrails.REQUIRED_BRIEF_SECTIONS:
+        for section in guardrails.REQUIRED_BRIEF_SECTIONS + guardrails.MD_ONLY_SECTIONS:
             self.assertIn(section.lower(), text, section)
         self.assertRegex(text, guardrails.DISCLAIMER_RE)
 

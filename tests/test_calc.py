@@ -66,6 +66,9 @@ class CalcTests(unittest.TestCase):
         a = calc.run("roi", {"gain": 150, "cost": 100})
         b = calc.run("roi", {"cost": 100, "gain": 150})
         self.assertEqual(a["id"], b["id"])
+        c = calc.run("roi", {"gain": 150, "cost": 100}, label="Build ROI")
+        d = calc.run("roi", {"gain": 150, "cost": 100}, label="Buy ROI")
+        self.assertNotEqual(c["id"], d["id"])
         self.assertRegex(a["id"], r"^C-[0-9a-f]{6}$")
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "ledger.jsonl")
@@ -74,6 +77,13 @@ class CalcTests(unittest.TestCase):
             with open(path) as fh:
                 lines = [json.loads(x) for x in fh]
             self.assertEqual(len(lines), 2)
+
+    def test_solve_break_even(self):
+        out = self.r("solve", {"expression": "users*12*price - 120000", "vars": {"users": 300},
+                               "solve_for": "price", "bounds": [0, 1000]})
+        self.assertAlmostEqual(out["solution"], 33.3333, places=3)
+        none = self.r("solve", {"expression": "x*x + 1", "solve_for": "x", "bounds": [0, 10]})
+        self.assertIsNone(none["solution"])
 
     def test_cli_error_exit_code(self):
         self.assertEqual(calc.main(["npv", "{not json"]), 2)

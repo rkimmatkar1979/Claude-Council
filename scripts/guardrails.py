@@ -10,6 +10,8 @@ Commands:
   budget DIR --mode full|quick --agents N
                                 Reserve N agent runs. Fails once the engagement cap is hit.
   budget DIR --fix-loop         Reserve one validator fix loop (max 2).
+  budget DIR --status           Show agents and fix loops used so far (for the workpapers).
+  ledger DIR                    Print the calculation ledger as Markdown (for the workpapers).
   submit DIR SLUG < report.md   Validate a consultant's report + JSON handoff and save it to
                                 DIR/workstreams/SLUG.md/.json. Errors are returned to the agent.
   promote DIR                   Turn every NEW-# assumption into a global A# ID in evidence.json.
@@ -106,7 +108,7 @@ AGENT_CAPS = {"full": 10, "quick": 4}   # Full: 6 workstreams + 2 red team + 2 r
 FIX_LOOP_CAP = 2
 
 
-def budget(directory: str, mode: str | None, agents: int, fix_loop: bool) -> int:
+def budget(directory: str, mode: str | None, agents: int, fix_loop: bool, status: bool = False) -> int:
     path = os.path.join(directory, "budget.json")
     state: dict[str, Any] = {"mode": mode, "agents_used": 0, "fix_loops_used": 0}
     if os.path.exists(path):
@@ -118,6 +120,9 @@ def budget(directory: str, mode: str | None, agents: int, fix_loop: bool) -> int
         state["mode"] = mode
     if state.get("mode") not in AGENT_CAPS:
         return _emit({"ok": False, "reason": "set --mode full or --mode quick first"}, 1)
+    if status:
+        return _emit({"ok": True, **state, "agent_cap": AGENT_CAPS[state["mode"]],
+                      "fix_loop_cap": FIX_LOOP_CAP}, 0)
 
     cap = AGENT_CAPS[state["mode"]]
     if agents:
@@ -163,6 +168,7 @@ REQUIRED_BRIEF_SECTIONS = [
     "Risks and mitigations", "Assumptions to validate", "Verify before acting",
     "Data gaps and limitations", "Evidence register",
 ]
+MD_ONLY_SECTIONS = ["Cash vs capacity"]  # added with the Markdown brief
 WORKSTREAM_REQUIRED: dict[str, Any] = {
     "role": str, "status": str, "bottom_line": str, "confidence": str,
     "favours_option": (str, type(None)), "claims": list, "scores": dict,
@@ -202,6 +208,64 @@ class _BlockText(HTMLParser):
     def handle_data(self, data: str) -> None:
         if not self._skip and self._stack:
             self._stack[-1][1].append(data)
+
+
+LIST_ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{3,}")
+
+
+def markdown_blocks(text: str) -> list[tuple[str, str, bool]]:
+    """Split Markdown into checkable blocks: (kind, text, is_leaf).
+
+    kinds: h (heading), p (paragraph), li (list item), th (table header row),
+    td (table body row). Fenced code and HTML comments are skipped.
+    """
+    text = re.sub(r"<!--[\s\S]*?-->", "", text)
+    text = re.sub(r"```[\s\S]*?```", "", text)
+    blocks: list[tuple[str, str, bool]] = []
+    para: list[str] = []
+    kind = "p"
+    in_table = False
+
+    def flush() -> None:
+        nonlocal para
+        if para:
+            blocks.append((kind, " ".join(" ".join(para).split()), True))
+        para = []
+
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        stripped = line.strip()
+        if not stripped:
+            flush()
+            in_table = False
+            continue
+        if stripped.startswith("#"):
+            flush()
+            blocks.append(("h", stripped.lstrip("#").strip(), True))
+            continue
+        if stripped.startswith("|"):
+            flush()
+            if TABLE_SEP_RE.match(stripped):
+                continue
+            cells = " ".join(c.strip() for c in stripped.strip("|").split("|"))
+            blocks.append(("td" if in_table else "th", cells, True))
+            in_table = True
+            continue
+        if LIST_ITEM_RE.match(line):
+            flush()
+            kind = "li"
+            para = [LIST_ITEM_RE.sub("", line)]
+            continue
+        if para and kind == "li" and raw.startswith((" ", "\t")):
+            para.append(stripped)
+            continue
+        if para and kind == "li":
+            flush()
+        kind = "p"
+        para.append(stripped.lstrip("> "))
+    flush()
+    return blocks
 
 
 def _load_json(path: str, errors: list[str]) -> object | None:
@@ -299,38 +363,47 @@ def check(directory: str) -> int:
     if not statuses:
         errors.append("no workstream handoffs found in workstreams/*.json")
 
-    # 4. Executive brief
-    brief_path = os.path.join(directory, "executive-brief.html")
+    # 4. Executive brief (Markdown document; legacy HTML briefs still validate)
+    md_path = os.path.join(directory, "executive-brief.md")
+    html_path = os.path.join(directory, "executive-brief.html")
+    brief_path = md_path if os.path.exists(md_path) or not os.path.exists(html_path) else html_path
+    brief_name = os.path.basename(brief_path)
     if not os.path.exists(brief_path):
-        errors.append("missing file: executive-brief.html")
+        errors.append("missing file: executive-brief.md")
     else:
         with open(brief_path, encoding="utf-8") as fh:
             raw = fh.read()
         if "{{" in raw:
-            errors.append("executive-brief.html still contains {{placeholders}}")
-        parser = _BlockText()
-        parser.feed(raw)
-        full_text = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(
-            r"<(style|script)[\s\S]*?</\1>", " ", raw)))
-        for section in REQUIRED_BRIEF_SECTIONS:
+            errors.append(f"{brief_name} still contains {{{{placeholders}}}}")
+        if brief_path.endswith(".html"):
+            parser = _BlockText()
+            parser.feed(raw)
+            blocks = parser.blocks
+            full_text = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(
+                r"<(style|script)[\s\S]*?</\1>", " ", raw)))
+        else:
+            blocks = markdown_blocks(raw)
+            full_text = re.sub(r"<!--[\s\S]*?-->", "", raw)
+        required = REQUIRED_BRIEF_SECTIONS + ([] if brief_path.endswith(".html") else MD_ONLY_SECTIONS)
+        for section in required:
             if section.lower() not in full_text.lower():
-                errors.append(f"executive-brief.html: missing section '{section}'")
+                errors.append(f"{brief_name}: missing section '{section}'")
         if not DISCLAIMER_RE.search(full_text):
-            errors.append("executive-brief.html: decision-support disclaimer missing")
+            errors.append(f"{brief_name}: decision-support disclaimer missing")
         if not re.search(r"\b(High|Medium|Low)\b", full_text):
-            errors.append("executive-brief.html: overall confidence level missing")
+            errors.append(f"{brief_name}: overall confidence level missing")
         for label, value in find_pii(full_text):
-            errors.append(f"executive-brief.html: possible {label} found ({value[:4]}...); redact it")
+            errors.append(f"{brief_name}: possible {label} found ({value[:4]}...); redact it")
         for m in OVERCLAIM_RE.finditer(full_text):
-            warnings.append(f"executive-brief.html: overclaiming language '{m.group(0)}'")
+            warnings.append(f"{brief_name}: overclaiming language '{m.group(0)}'")
         if any(s == "INSUFFICIENT_DATA" for s in statuses.values()) and \
                 "insufficient" not in full_text.lower():
             errors.append("a workstream returned INSUFFICIENT_DATA but the brief does not "
                           "disclose it under Data gaps and limitations")
 
-        for tag, text, is_leaf in parser.blocks:
+        for tag, text, is_leaf in blocks:
             # A block containing nested blocks repeats their text; only check leaves.
-            if tag in ("h1", "h2", "h3", "summary", "th") or not is_leaf:
+            if tag in ("h", "h1", "h2", "h3", "summary", "th") or not is_leaf:
                 continue
             errors.extend(f"brief: {e}" for e in
                           _check_tags(text, sources, assumptions, ledger, require_tag=False))
@@ -532,6 +605,44 @@ def promote(directory: str) -> int:
     return _emit({"ok": True, "mapping": mapping, "assumptions_total": len(evidence["assumptions"])}, 0)
 
 
+def _brief_value(value: object) -> str:
+    """Render a calculation result compactly for the ledger summary."""
+    if isinstance(value, float):
+        return f"{value:,.4g}" if abs(value) < 1000 else f"{value:,.0f}"
+    if isinstance(value, bool) or value is None:
+        return str(value)
+    if isinstance(value, int):
+        return f"{value:,}"
+    if isinstance(value, dict):
+        items = list(value.items())[:6]
+        more = ", ..." if len(value) > 6 else ""
+        return "{" + ", ".join(f"{k}: {_brief_value(v)}" for k, v in items) + more + "}"
+    if isinstance(value, list):
+        return "[" + ", ".join(_brief_value(v) for v in value[:6]) + (", ..." if len(value) > 6 else "") + "]"
+    return str(value)
+
+
+def ledger_summary(directory: str) -> int:
+    """Print the calculation ledger as Markdown for the workpapers (never hand-written)."""
+    errors: list[str] = []
+    _sources, _assumptions, ledger = load_registers(directory, errors)
+    if errors:
+        return _emit({"ok": False, "errors": errors}, 1)
+    lines = []
+    for cid, rec in ledger.items():
+        result = rec.get("result") or {}
+        key = {k: v for k, v in result.items() if k not in ("warnings", "series", "combined_scores",
+                                                             "normalized_weights", "tornado")} \
+            if isinstance(result, dict) else result
+        if isinstance(key, dict) and len(key) == 1:
+            key = next(iter(key.values()))
+        by = f" ({rec['by']})" if rec.get("by") else ""
+        label = rec.get("label") or rec.get("op")
+        lines.append(f"- {cid}{by}: {label}: {_brief_value(key)}")
+    print("\n".join(lines) if lines else "- No calculations recorded.")
+    return 0
+
+
 def _check_tags(text: str, sources: dict, assumptions: dict, ledger: dict,
                 require_tag: bool) -> list[str]:
     """Check every claim tag in one block of text (a paragraph, list item or claim).
@@ -616,7 +727,7 @@ def main(argv: list[str]) -> int:
         sys.stderr.write(json.dumps({"redactions": counts}) + "\n")
         return 0
     if cmd == "budget" and rest:
-        directory, mode, agents, fix = rest[0], None, 0, False
+        directory, mode, agents, fix, status = rest[0], None, 0, False, False
         it = iter(rest[1:])
         for arg in it:
             if arg == "--mode":
@@ -625,13 +736,17 @@ def main(argv: list[str]) -> int:
                 agents = int(next(it, "0"))
             elif arg == "--fix-loop":
                 fix = True
-        return budget(directory, mode, agents, fix)
+            elif arg == "--status":
+                status = True
+        return budget(directory, mode, agents, fix, status)
     if cmd == "check" and rest:
         return check(rest[0])
     if cmd == "submit" and len(rest) == 2:
         return submit(rest[0], rest[1], sys.stdin.read())
     if cmd == "promote" and rest:
         return promote(rest[0])
+    if cmd == "ledger" and rest:
+        return ledger_summary(rest[0])
     print(__doc__)
     return 2
 

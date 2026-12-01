@@ -60,13 +60,20 @@ client to type "continue".
 1. **Intake.** Write `ENG/evidence.json` with S1 as the client message.
    Write SCQ (Situation, Complication, Question). List the options, adding an
    obvious missing one. Set 3-6 success criteria with weights summing to 100.
-   Ask at most 3 questions, and only if missing information would change the answer.
+   **Thin-input check:** if the request gives fewer than 3 of users/volume,
+   budget, timeline, a current baseline and hard constraints, say that most of
+   the output will rest on assumptions.
+   **Ask about value drivers first:** at most 3 questions, chosen by impact
+   (how many users, how often, for what; prices or rates; billable vs
+   non-billable staff), then constraints. After the answers, re-confirm the
+   criteria weights and record any change with its source.
 2. **Classify.** Read `references/sector-playbooks.md`,
    `references/practice-playbooks.md` and `references/framework-library.md`.
    Pick the sector, decision type, practices and 4-6 frameworks.
 3. **Issue tree and shared drivers.** Write 3-5 sub-questions that don't overlap
-   and together cover the question, a starting hypothesis, and an owner per
-   branch. Add the 2-4 shared value drivers to `evidence.json` as assumptions
+   and together cover the question, and an owner per branch. **Do not form a
+   favoured answer yet.** In tests, consultants who could see the Partner's
+   hypothesis all agreed with it. Form your view only at synthesis. Add the 2-4 shared value drivers to `evidence.json` as assumptions
    with downside / base / upside ranges.
 4. **Workstreams, one at a time.** Read `references/team.md` and
    `references/accuracy-protocol.md`. For each consultant:
@@ -82,11 +89,15 @@ client to type "continue".
    for the option the team leaned against. As Quality Reviewer, recompute key
    numbers with `calc.py` and list unsupported claims.
 7. **Synthesis.** Follow `references/synthesis.md`. That means comparing like
-   with like, scoring with `calc.py score_matrix`, setting confidence from the
-   weakest link, and making the recommendation conditional when load-bearing
-   gaps remain.
-8. **Deliver.** Fill `SKILL_DIR/assets/templates/executive-brief.html` and
-   `workpapers.md` into `ENG`. Run `guardrails.py check ENG`, then make both
+   with like, scoring with `calc.py score_matrix`, finding break-evens with
+   `calc.py solve`, applying the value-realism rules (cash vs capacity,
+   adoption ramp, opportunity cost at forgone revenue), setting confidence from
+   the weakest link, and making the recommendation conditional when
+   load-bearing gaps remain.
+8. **Deliver.** Fill `SKILL_DIR/assets/templates/executive-brief.md` (a short
+   Markdown document, not a web page) and `workpapers.md` into `ENG`. Paste
+   the output of `guardrails.py ledger ENG` as the calculation summary. Run
+   `guardrails.py check ENG`, then make both
    files available for the client to download. In chat, write the governing
    thought, the recommendation, the first action, the confidence level and
    the validator result, in under 200 words.

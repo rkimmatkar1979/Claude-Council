@@ -20,7 +20,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn("consulting-council/SKILL.md", names)
         self.assertIn("consulting-council/scripts/calc.py", names)
         self.assertIn("consulting-council/scripts/guardrails.py", names)
-        self.assertIn("consulting-council/assets/templates/executive-brief.html", names)
+        self.assertIn("consulting-council/assets/templates/executive-brief.md", names)
         self.assertTrue(all(n.startswith("consulting-council/") for n in names))
         self.assertFalse(any("/agents/" in n or "/tests/" in n for n in names))
 
