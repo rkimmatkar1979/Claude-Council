@@ -1,0 +1,7 @@
+Consult on this: we're a 200-person insurer (motor and home insurance, Netherlands and Belgium).
+Our support team of 45 agents handles about 40,000 tickets a month; average handling time is 9 minutes
+and fully loaded agent cost is about EUR 38 per hour. Should we build our own RAG assistant on our
+policy documents (about 3,000 PDFs), buy a vendor support copilot, or wait a year?
+Budget is roughly EUR 400k for year one. We have two ML engineers and run on Azure.
+Customers are EU-based so GDPR applies. Contact our CIO at [REDACTED:EMAIL] if you need details.
+Leadership wants something live within 6 months.

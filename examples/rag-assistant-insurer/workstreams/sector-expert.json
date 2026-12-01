@@ -1,0 +1,149 @@
+{
+  "role": "Sector Expert",
+  "status": "OK",
+  "bottom_line": "Hybrid fits insurance support reality: agent-facing, eval-gated pilot. Plan underplays peak seasonality, policy versioning, bilingual BE and works-council timing.",
+  "favours_option": "Hybrid",
+  "confidence": "Medium",
+  "claims": [
+    {
+      "text": "Baseline load is 6,000 handling hours per month",
+      "tag": "[E:C-36e5f6]",
+      "confidence": "High"
+    },
+    {
+      "text": "About 133 handling hours per agent per month at current volume",
+      "tag": "[E:C-eb8b7d]",
+      "confidence": "High"
+    },
+    {
+      "text": "Illustrative 1.5x and 2x peak volumes give 9,000 and 12,000 handling hours",
+      "tag": "[E:C-bab79d]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Client supplied only average volume, AHT and agent count",
+      "tag": "[F:S1]",
+      "confidence": "High"
+    },
+    {
+      "text": "Motor/home support volume and ticket mix are event- and season-driven",
+      "tag": "[K]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Policy conditions are versioned by product, year, channel and endorsement; wrong-version retrieval is the main accuracy risk",
+      "tag": "[K]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Information given to customers on cover carries duty-of-care and complaint exposure; audit trail of suggestions is needed",
+      "tag": "[K]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Agent-facing scope keeps a human accountable and lowers conduct risk",
+      "tag": "[A:A3]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Per-agent AHT monitoring likely triggers works-council involvement in NL and BE",
+      "tag": "[K]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Early visible errors drive agent distrust and slow adoption",
+      "tag": "[E]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Bilingual NL/FR operations in BE affect vendor fit and eval design; share of French unknown",
+      "tag": "[K]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Document curation is a business-owner task, not an ML-engineer task",
+      "tag": "[E]",
+      "confidence": "Medium"
+    }
+  ],
+  "scores": {
+    "Build": {
+      "Value": 3,
+      "Speed": 2,
+      "Cost": null,
+      "Risk & compliance": 3,
+      "Control": null
+    },
+    "Buy": {
+      "Value": 3,
+      "Speed": 4,
+      "Cost": null,
+      "Risk & compliance": 3,
+      "Control": null
+    },
+    "Wait": {
+      "Value": 1,
+      "Speed": 1,
+      "Cost": null,
+      "Risk & compliance": 4,
+      "Control": null
+    },
+    "Hybrid": {
+      "Value": 3,
+      "Speed": 4,
+      "Cost": null,
+      "Risk & compliance": 4,
+      "Control": null
+    }
+  },
+  "assumptions": [
+    {
+      "id": "A16",
+      "text": "Policy versions per product span several years and some customers remain on old conditions",
+      "impact_if_wrong": "Retrieval is simpler and Build is cheaper and faster"
+    },
+    {
+      "id": "A17",
+      "text": "Peak-month ticket volume is 1.5x to 2x the monthly average",
+      "impact_if_wrong": "Peak-resilience and value case change"
+    },
+    {
+      "id": "A18",
+      "text": "A material share of Belgian tickets is in French",
+      "impact_if_wrong": "Language risk and vendor-fit concern fall"
+    },
+    {
+      "id": "A19",
+      "text": "A works council exists and must be consulted on the tool",
+      "impact_if_wrong": "Schedule risk for the 6-month goal falls"
+    }
+  ],
+  "missing_data": [
+    {
+      "question": "Ticket volume and mix by type, month and language (NL/FR) for the last 24 months",
+      "why_it_matters": "Sets peak load, which ticket types carry savings, and language requirements",
+      "who_can_answer": "client"
+    },
+    {
+      "question": "How many policy product versions are in force and does the policy-admin system hold the customer's version and endorsements",
+      "why_it_matters": "Determines retrieval design and Build feasibility",
+      "who_can_answer": "client"
+    },
+    {
+      "question": "Works-council status and consultation lead time",
+      "why_it_matters": "Determines whether 6 months is achievable",
+      "who_can_answer": "client"
+    }
+  ],
+  "verify": [
+    "Works-council consultation requirements for monitoring/AI tools in NL and BE",
+    "Dutch and Belgian conduct-regulator and ombudsman expectations on information provided to customers and on AI use",
+    "EU AI Act applicability and risk tier for agent-assist in insurance",
+    "Language-handling capability of any shortlisted vendor (NL/FR)"
+  ],
+  "calc_ids": [
+    "C-36e5f6",
+    "C-eb8b7d",
+    "C-bab79d"
+  ]
+}

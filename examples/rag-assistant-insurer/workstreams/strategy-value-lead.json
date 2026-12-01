@@ -1,0 +1,128 @@
+{
+  "role": "Strategy & Value Lead",
+  "status": "OK",
+  "bottom_line": "Value case is real but modest (base about 7,200 hours or EUR 274k a year gross); in-house RAG is a commodity, so buy-then-decide (Hybrid) is favoured, subject to pilot evidence.",
+  "favours_option": "Hybrid",
+  "confidence": "Low",
+  "claims": [
+    {
+      "text": "Baseline handling is 6,000 hours a month at 40,000 tickets and 9 min AHT",
+      "tag": "[E:C-a41f75]",
+      "confidence": "High"
+    },
+    {
+      "text": "Baseline annual handling cost is about EUR 2.74M",
+      "tag": "[E:C-a777c3]",
+      "confidence": "High"
+    },
+    {
+      "text": "Annual agent hours saved range 2,160 (downside), 7,200 (base), 14,040 (upside)",
+      "tag": "[E:C-a69118]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Gross annual labour value ranges EUR 82k, 274k, 534k across scenarios",
+      "tag": "[E:C-95797a]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Blended AHT falls to 8.73, 8.1 or 7.25 minutes across scenarios",
+      "tag": "[E:C-1b4c08]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Client has 45 agents, 40,000 tickets a month, 9 min AHT, EUR 38/h, about 3,000 PDFs, two ML engineers",
+      "tag": "[F:S1]",
+      "confidence": "High"
+    },
+    {
+      "text": "Phase one is agent-facing, which limits value and risk exposure",
+      "tag": "[A:A3]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "An in-house RAG assistant over policy PDFs is a commodity capability, not a differentiator; content quality and eval data are the durable assets",
+      "tag": "[E]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Savings are released capacity, not cash, unless the client decides on headcount or overtime",
+      "tag": "[E]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Vendor support copilots exist in the market",
+      "tag": "[K]",
+      "confidence": "Medium"
+    }
+  ],
+  "scores": {
+    "Build": {
+      "Value": 3,
+      "Speed": null,
+      "Cost": null,
+      "Risk & compliance": null,
+      "Control": 4
+    },
+    "Buy": {
+      "Value": 4,
+      "Speed": null,
+      "Cost": null,
+      "Risk & compliance": null,
+      "Control": 2
+    },
+    "Wait": {
+      "Value": 1,
+      "Speed": null,
+      "Cost": null,
+      "Risk & compliance": null,
+      "Control": 2
+    },
+    "Hybrid": {
+      "Value": 4,
+      "Speed": null,
+      "Cost": null,
+      "Risk & compliance": null,
+      "Control": 3
+    }
+  },
+  "assumptions": [
+    {
+      "id": "A20",
+      "text": "30-65% of tickets (base 50%) are answerable or assistable from policy documents",
+      "impact_if_wrong": "Value scales roughly linearly; below 30% weakens all active options"
+    },
+    {
+      "id": "A21",
+      "text": "Handling time on assisted tickets falls 10-30% (base 20%)",
+      "impact_if_wrong": "Value scales linearly; pilot must measure it"
+    },
+    {
+      "id": "A22",
+      "text": "Freed agent capacity is valued at the EUR 38/h loaded rate",
+      "impact_if_wrong": "Cashable value could be lower than gross value"
+    }
+  ],
+  "missing_data": [
+    {
+      "question": "Ticket-type split and the share answerable from policy documents (sample of recent tickets)",
+      "why_it_matters": "Sets the value driver A20 and hence whether any option clears the EUR 400k budget",
+      "who_can_answer": "client"
+    },
+    {
+      "question": "Whether freed capacity will be cashed (headcount, overtime, attrition) or redeployed",
+      "why_it_matters": "Determines if gross value converts to cash and how payback is measured",
+      "who_can_answer": "client"
+    }
+  ],
+  "verify": [
+    "Which vendor support copilots exist and their policy-document grounding features"
+  ],
+  "calc_ids": [
+    "C-a41f75",
+    "C-a777c3",
+    "C-95797a",
+    "C-a69118",
+    "C-1b4c08"
+  ]
+}

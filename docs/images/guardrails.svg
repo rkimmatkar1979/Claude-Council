@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#13807a"/></marker>
+    <linearGradient id="hdr" x1="0" x2="1"><stop offset="0" stop-color="#0b2545"/><stop offset="1" stop-color="#13315c"/></linearGradient>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0b2545" flood-opacity="0.12"/></filter>
+  </defs>
+  <rect width="1200" height="520" rx="18" fill="#f6f7f9"/>
+  <rect width="1200" height="78" rx="18" fill="url(#hdr)"/><rect y="50" width="1200" height="28" fill="#13315c"/>
+  <text x="44" y="38" fill="#9fd8d2" font-size="13" letter-spacing="2">ANTI-HALLUCINATION PIPELINE</text>
+  <text x="44" y="62" fill="#fff" font-size="22" font-weight="700">How a number earns its place in the brief</text>
+
+  <g filter="url(#sh)" fill="#fff" stroke="#dfe3ea">
+    <rect x="44" y="110" width="196" height="170" rx="12"/><rect x="272" y="110" width="196" height="170" rx="12"/>
+    <rect x="500" y="110" width="196" height="170" rx="12"/><rect x="728" y="110" width="196" height="170" rx="12"/>
+    <rect x="956" y="110" width="200" height="170" rx="12" fill="#0b2545" stroke="#0b2545"/>
+  </g>
+  <g stroke="#13807a" stroke-width="2.5" fill="none" marker-end="url(#arr)">
+    <path d="M242 195 H269"/><path d="M470 195 H497"/><path d="M698 195 H725"/><path d="M926 195 H953"/>
+  </g>
+  <g font-size="13" fill="#1d2433">
+    <text x="62" y="142" font-size="12" font-weight="700" fill="#13807a" letter-spacing="1">CONSULTANT</text>
+    <text x="62" y="166" font-size="16" font-weight="700" fill="#0b2545">Needs a number</text>
+    <text x="62" y="194">Maths in prose is</text><text x="62" y="214">forbidden. It must call</text><text x="62" y="234">the calculator with</text><text x="62" y="254">cited inputs.</text>
+
+    <text x="290" y="142" font-size="12" font-weight="700" fill="#13807a" letter-spacing="1">CALC.PY</text>
+    <text x="290" y="166" font-size="16" font-weight="700" fill="#0b2545">Computes &amp; logs</text>
+    <text x="290" y="194">13 operations: TCO, NPV,</text><text x="290" y="214">IRR, payback, sensitivity,</text><text x="290" y="234">scoring… Every run gets a</text><text x="290" y="254">stable ID in the ledger.</text>
+
+    <text x="518" y="142" font-size="12" font-weight="700" fill="#13807a" letter-spacing="1">SUBMIT</text>
+    <text x="518" y="166" font-size="16" font-weight="700" fill="#0b2545">Handoff checked</text>
+    <text x="518" y="194">JSON schema, scores 1–5,</text><text x="518" y="214">every tag resolves, no PII.</text><text x="518" y="234">Errors go straight back</text><text x="518" y="254">to the consultant.</text>
+
+    <text x="746" y="142" font-size="12" font-weight="700" fill="#13807a" letter-spacing="1">CHECK</text>
+    <text x="746" y="166" font-size="16" font-weight="700" fill="#0b2545">Release gate</text>
+    <text x="746" y="194">Numbers must match the</text><text x="746" y="214">cited calculation. Hidden</text><text x="746" y="234">data gaps, placeholders</text><text x="746" y="254">or PII block delivery.</text>
+
+    <text x="974" y="142" font-size="12" font-weight="700" fill="#9fd8d2" letter-spacing="1">CLIENT</text>
+    <text x="974" y="166" font-size="16" font-weight="700" fill="#fff">Executive brief</text>
+    <text x="974" y="194" fill="#cfe9e6">Every claim traceable</text><text x="974" y="214" fill="#cfe9e6">by ID to its source,</text><text x="974" y="234" fill="#cfe9e6">assumption or ledger</text><text x="974" y="254" fill="#cfe9e6">calculation.</text>
+  </g>
+
+  <!-- example -->
+  <rect x="44" y="304" width="1112" height="186" rx="12" fill="#fff" stroke="#dfe3ea"/>
+  <text x="66" y="334" font-size="12" font-weight="700" fill="#13807a" letter-spacing="1.5">EVERY CLAIM CARRIES ONE OF FOUR TAGS</text>
+  <g font-size="13.5" fill="#1d2433">
+    <rect x="66" y="350" width="252" height="120" rx="8" fill="#f6f7f9"/>
+    <text x="82" y="376" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700" fill="#1f7a4d">[F:S1]  Fact</text>
+    <text x="82" y="400">Stated by the client, a cited</text><text x="82" y="420">file or a dated web source</text>
+    <text x="82" y="450" font-size="12" fill="#5b6475">"40,000 tickets a month"</text>
+
+    <rect x="332" y="350" width="252" height="120" rx="8" fill="#f6f7f9"/>
+    <text x="348" y="376" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700" fill="#13807a">[E:C-5c6910]  Estimate</text>
+    <text x="348" y="400">Computed by calc.py;</text><text x="348" y="420">numbers must match the ledger</text>
+    <text x="348" y="450" font-size="12" fill="#5b6475">"3-yr result −29k to +382k"</text>
+
+    <rect x="598" y="350" width="252" height="120" rx="8" fill="#f6f7f9"/>
+    <text x="614" y="376" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700" fill="#b7791f">[A:A28]  Assumption</text>
+    <text x="614" y="400">Taken as true to proceed;</text><text x="614" y="420">listed with a test to run</text>
+    <text x="614" y="450" font-size="12" fill="#5b6475">"net saving 3% / 8% / 15%"</text>
+
+    <rect x="864" y="350" width="272" height="120" rx="8" fill="#f6f7f9"/>
+    <text x="880" y="376" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700" fill="#5b6475">[K]  General knowledge</text>
+    <text x="880" y="400">Never a precise figure; prices,</text><text x="880" y="420">versions and laws go on the</text><text x="880" y="440">"Verify before acting" list</text>
+  </g>
+</svg>

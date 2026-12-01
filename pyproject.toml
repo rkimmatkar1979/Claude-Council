@@ -1,0 +1,18 @@
+[project]
+name = "consulting-council"
+version = "1.0.0"
+description = "Claude Code skill: a simulated AI and technology consulting engagement with deterministic guardrails."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+
+[tool.mypy]
+ignore_missing_imports = true

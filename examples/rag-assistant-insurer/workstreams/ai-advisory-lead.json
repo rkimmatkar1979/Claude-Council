@@ -1,0 +1,145 @@
+{
+  "role": "AI Advisory Lead",
+  "status": "OK",
+  "bottom_line": "RAG-rung agent-assist with a human in the loop is sufficient. Buy or Hybrid reaches a measurable quality gate fastest. The capability is mostly a commodity, but the eval set and corpus are worth owning. The case favours Hybrid with an eval gate.",
+  "favours_option": "Hybrid",
+  "confidence": "Medium",
+  "claims": [
+    {
+      "text": "The task is answering policy questions from about 3,000 PDFs, which is a retrieval problem; climb the ladder only if RAG fails on a labelled set",
+      "tag": "[F:S1]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Fine-tuning and agents are not justified until RAG demonstrably fails on a labelled eval set",
+      "tag": "[K]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Baseline handling load is 6,000 hours per month",
+      "tag": "[E:C-a41f75]",
+      "confidence": "High"
+    },
+    {
+      "text": "Baseline annual handling cost is EUR 2,736,000",
+      "tag": "[E:C-a777c3]",
+      "confidence": "High"
+    },
+    {
+      "text": "Illustrative annual gross value ranges from EUR 54,720 (downside) to EUR 196,992 (base) to EUR 437,760 (upside)",
+      "tag": "[E:C-1d3753]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Policy-answerable tickets would be about 24,000 per month at a 60% share",
+      "tag": "[E:C-938d3a]",
+      "confidence": "Low"
+    },
+    {
+      "text": "PDFs are assumed text-based with current versions identifiable; unverified and the main readiness risk, especially for Build",
+      "tag": "[A:A1]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Agent-facing, human-in-the-loop use keeps error cost low and detectable",
+      "tag": "[A:A3]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Two ML engineers are unlikely to build, evaluate, run and maintain a production RAG system within 6 months alongside other duties; the eval harness is most at risk",
+      "tag": "[E:S1]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "A policy-lookup assistant for agents is table stakes; differentiation lies in content quality, data and process rather than the RAG plumbing",
+      "tag": "[K]",
+      "confidence": "Medium"
+    }
+  ],
+  "scores": {
+    "Build": {
+      "Value": 3,
+      "Speed": 2,
+      "Cost": null,
+      "Risk & compliance": null,
+      "Control": 5
+    },
+    "Buy": {
+      "Value": 4,
+      "Speed": 4,
+      "Cost": null,
+      "Risk & compliance": null,
+      "Control": 2
+    },
+    "Wait": {
+      "Value": 1,
+      "Speed": 1,
+      "Cost": null,
+      "Risk & compliance": null,
+      "Control": 2
+    },
+    "Hybrid": {
+      "Value": 4,
+      "Speed": 4,
+      "Cost": null,
+      "Risk & compliance": null,
+      "Control": 3
+    }
+  },
+  "assumptions": [
+    {
+      "id": "A23",
+      "text": "Handling-time saving on assisted tickets is 5% to 20%, base 12%",
+      "impact_if_wrong": "Value and payback shift by roughly an order of magnitude"
+    },
+    {
+      "id": "A24",
+      "text": "40% to 80% of tickets, base 60%, are answerable from policy documents",
+      "impact_if_wrong": "Value case shrinks or grows proportionally"
+    },
+    {
+      "id": "A25",
+      "text": "Policy PDFs contain multiple product, year and endorsement versions that need version control",
+      "impact_if_wrong": "Retrieval quality and corpus clean-up effort change"
+    },
+    {
+      "id": "A26",
+      "text": "A labelled eval set can be built within weeks by existing staff",
+      "impact_if_wrong": "Quality gate slips and Speed suffers"
+    },
+    {
+      "id": "A27",
+      "text": "The client will set acceptance thresholds before the pilot",
+      "impact_if_wrong": "Gate becomes subjective and the go/no-go decision is weak"
+    }
+  ],
+  "missing_data": [
+    {
+      "question": "Ticket-type mix and the share answerable from policy documents",
+      "why_it_matters": "Drives value for every option and the stratification of the eval set",
+      "who_can_answer": "client"
+    },
+    {
+      "question": "Document audit: text vs scanned, versioning, language mix (NL/BE), update cadence",
+      "why_it_matters": "Decides Build feasibility and the clean-up effort for any option",
+      "who_can_answer": "client"
+    },
+    {
+      "question": "Legal basis for using ticket content in evals and with a vendor",
+      "why_it_matters": "Gates the pilot and the eval set",
+      "who_can_answer": "specialist"
+    }
+  ],
+  "verify": [
+    "Vendor EU data residency, data-processing and no-training terms",
+    "Vendor Dutch and Flemish language quality and ticketing-tool integration availability",
+    "Current model, vendor and pricing landscape for agent-assist products",
+    "EU AI Act risk-tier classification and applicable dates"
+  ],
+  "calc_ids": [
+    "C-a41f75",
+    "C-a777c3",
+    "C-1d3753",
+    "C-938d3a"
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "role": "Financial Analyst",
+  "status": "OK",
+  "bottom_line": "Value is about EUR 110k/219k/410k per year (downside/base/upside) and no option pays back in 3 years in base; Hybrid has the lowest cost and smallest downside, so it is favoured, conditional on a measured net saving of roughly 9-10% or more.",
+  "favours_option": "Hybrid",
+  "confidence": "Low",
+  "claims": [
+    {
+      "text": "Baseline annual handling cost is EUR 2,736,000",
+      "tag": "[E:C-f82ca8]",
+      "confidence": "High"
+    },
+    {
+      "text": "Client volumes, AHT, loaded cost and EUR 400k budget are as stated by the client",
+      "tag": "[F:S1]",
+      "confidence": "High"
+    },
+    {
+      "text": "Annual steady-state value of time saved is EUR 109k / 219k / 410k (downside/base/upside)",
+      "tag": "[E:C-c9ddfd]",
+      "confidence": "Low"
+    },
+    {
+      "text": "3-year TCO base: Build 610k, Buy 600k, Hybrid 500k, Wait 0",
+      "tag": "[E:C-00298d]",
+      "confidence": "Low"
+    },
+    {
+      "text": "3-year TCO downside: Build 940k, Buy 880k, Hybrid 720k",
+      "tag": "[E:C-b93120]",
+      "confidence": "Low"
+    },
+    {
+      "text": "3-year TCO upside: Build 450k, Buy 400k, Hybrid 335k",
+      "tag": "[E:C-e1beff]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Build year-one cost is 270k / 370k / 580k (upside/base/downside) against the EUR 400k budget",
+      "tag": "[E:C-e6218b]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Buy year-one cost is 160k / 240k / 360k and fits the budget in all cases",
+      "tag": "[E:C-ab9d56]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Hybrid pilot year-one cost is 95k / 140k / 200k and fits the budget in all cases",
+      "tag": "[E:C-52b0c9]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Build base year-one headroom against the budget is EUR 30k",
+      "tag": "[E:C-521f0c]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Build 3-year net benefit is -699k / -128k / +453k (downside/base/upside)",
+      "tag": "[E:C-499052]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Buy 3-year net benefit is -617k / -75k / +585k",
+      "tag": "[E:C-237cbf]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Hybrid 3-year net benefit is -485k / -29k / +547k",
+      "tag": "[E:C-37594c]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Net percent of handling time saved is the most sensitive input; for Buy it swings the 3-year result from -337k to +385k",
+      "tag": "[E:C-c5bcc9]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Buy needs about a 9.1% net saving to break even over 3 years",
+      "tag": "[E:C-f314eb]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Build needs about a 10.1% net saving to break even over 3 years",
+      "tag": "[E:C-c4259b]",
+      "confidence": "Low"
+    },
+    {
+      "text": "The EUR 400k budget is assumed to cover one-off and run costs",
+      "tag": "[A:A2]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Freed agent time is capacity, not cash, unless redeployed or hiring is reduced",
+      "tag": "[E]",
+      "confidence": "Medium"
+    }
+  ],
+  "scores": {
+    "Build": {
+      "Value": 2,
+      "Speed": null,
+      "Cost": 2,
+      "Risk & compliance": null,
+      "Control": null
+    },
+    "Buy": {
+      "Value": 3,
+      "Speed": null,
+      "Cost": 3,
+      "Risk & compliance": null,
+      "Control": null
+    },
+    "Wait": {
+      "Value": 1,
+      "Speed": null,
+      "Cost": 5,
+      "Risk & compliance": null,
+      "Control": null
+    },
+    "Hybrid": {
+      "Value": 3,
+      "Speed": null,
+      "Cost": 4,
+      "Risk & compliance": null,
+      "Control": null
+    }
+  },
+  "assumptions": [
+    {
+      "id": "A4",
+      "text": "Net handling time saved after adoption is 4% / 8% / 15% (downside/base/upside)",
+      "impact_if_wrong": "Value scales linearly; payback flips sign around 9-10%"
+    },
+    {
+      "id": "A5",
+      "text": "Build one-off cost is EUR 180k / 250k / 400k",
+      "impact_if_wrong": "Downside breaches the EUR 400k year-one budget"
+    },
+    {
+      "id": "A6",
+      "text": "Build run cost is EUR 90k / 120k / 180k per year (Azure, LLM calls, engineer time)",
+      "impact_if_wrong": "Build TCO and year-one fit change"
+    },
+    {
+      "id": "A7",
+      "text": "Buy one-off cost is EUR 40k / 60k / 100k and licence is EUR 120k / 180k / 260k per year",
+      "impact_if_wrong": "Buy TCO and its gap to Build change"
+    },
+    {
+      "id": "A8",
+      "text": "Hybrid pilot costs EUR 25k-60k one-off plus 70k-140k in year one, then Buy-level run cost in years 2-3; no in-house Build included",
+      "impact_if_wrong": "Hybrid TCO understated if both Build and Buy are pursued"
+    },
+    {
+      "id": "A9",
+      "text": "Year-one value ramp is 20% for Build, 40% for Buy and 15% for Hybrid, then 100% in years 2-3",
+      "impact_if_wrong": "Minor; year-one ramp moves the Buy result by about EUR 88k"
+    },
+    {
+      "id": "A10",
+      "text": "Time saved is valued at the EUR 38/h loaded cost; no assumption on cash realisation",
+      "impact_if_wrong": "Cash benefit lower if capacity is not redeployed or hiring reduced"
+    }
+  ],
+  "missing_data": [
+    {
+      "question": "Vendor copilot quote: one-off and annual licence for 45 agents (EUR)",
+      "why_it_matters": "Sets Buy and Hybrid TCO and the Buy vs Build ranking",
+      "who_can_answer": "web_research"
+    },
+    {
+      "question": "Azure and LLM run costs plus ML engineer time for an in-house RAG build",
+      "why_it_matters": "Sets Build TCO and its year-one fit within EUR 400k",
+      "who_can_answer": "specialist"
+    },
+    {
+      "question": "Realistic net handling-time reduction for insurance policy-question tickets, and the share of tickets that are policy-document questions",
+      "why_it_matters": "Largest swing in the decision; sets the break-even at about 9-10%",
+      "who_can_answer": "specialist"
+    },
+    {
+      "question": "Whether freed capacity will be converted to cash (headcount, overtime or hiring avoidance) or reinvested",
+      "why_it_matters": "Determines whether the value is cash ROI or capacity",
+      "who_can_answer": "client"
+    }
+  ],
+  "verify": [
+    "Vendor copilot licence price per agent and implementation fees",
+    "Azure and LLM token prices for a RAG build",
+    "Engineer cost for the 2 ML engineers",
+    "Realistic handling-time savings benchmarks for agent-assist tools"
+  ],
+  "calc_ids": [
+    "C-f82ca8",
+    "C-c9ddfd",
+    "C-00298d",
+    "C-b93120",
+    "C-e1beff",
+    "C-e6218b",
+    "C-ab9d56",
+    "C-52b0c9",
+    "C-499052",
+    "C-237cbf",
+    "C-37594c",
+    "C-c5bcc9",
+    "C-f314eb",
+    "C-c4259b",
+    "C-521f0c"
+  ]
+}

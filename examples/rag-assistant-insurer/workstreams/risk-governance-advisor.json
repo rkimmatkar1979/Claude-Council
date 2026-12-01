@@ -1,0 +1,94 @@
+{
+  "role": "Risk, Security & Governance Advisor",
+  "status": "OK",
+  "bottom_line": "Hybrid has the lowest controllable risk: an agent-facing, human-in-the-loop, gated pilot with a short term and exit rights. Buy has the highest lock-in and processor risk; Build has the highest delivery and accuracy risk for a 2-person ML team.",
+  "favours_option": "Hybrid",
+  "confidence": "Medium",
+  "claims": [
+    {
+      "text": "Phase one is agent-facing, so a human reviews answers before customers see them, which keeps accuracy and conduct risk tolerable",
+      "tag": "[A:A3]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "GDPR and EU data residency are explicit client constraints",
+      "tag": "[F:S1]",
+      "confidence": "High"
+    },
+    {
+      "text": "Support tickets likely contain personal data and possibly special-category data; Build on Azure can keep processing in a chosen EU region while Buy depends on vendor sub-processors and hosting terms",
+      "tag": "[K]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Policy PDFs may contain superseded versions, creating a risk of wrong cover or exclusion answers",
+      "tag": "[A:A1]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Wrong policy answers are the main business risk because they carry direct financial and conduct consequences",
+      "tag": "[E]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "An agent-assist RAG tool for policy questions likely falls in a minimal or limited EU AI Act tier, to be confirmed by counsel or the DPO",
+      "tag": "[K]",
+      "confidence": "Low"
+    },
+    {
+      "text": "Buy has the most one-way-door elements; a short pilot with data-export rights is reversible",
+      "tag": "[E]",
+      "confidence": "Medium"
+    },
+    {
+      "text": "Prompt injection, access-control leakage and supply-chain exposure are the main security risks",
+      "tag": "[K]",
+      "confidence": "Medium"
+    }
+  ],
+  "scores": {
+    "Build": {
+      "Value": null,
+      "Speed": null,
+      "Cost": null,
+      "Risk & compliance": 3,
+      "Control": null
+    },
+    "Buy": {
+      "Value": null,
+      "Speed": null,
+      "Cost": null,
+      "Risk & compliance": 3,
+      "Control": null
+    },
+    "Wait": {
+      "Value": null,
+      "Speed": null,
+      "Cost": null,
+      "Risk & compliance": 4,
+      "Control": null
+    },
+    "Hybrid": {
+      "Value": null,
+      "Speed": null,
+      "Cost": null,
+      "Risk & compliance": 4,
+      "Control": null
+    }
+  },
+  "assumptions": [
+    {
+      "id": "A15",
+      "text": "Support tickets contain personal data and some special-category data such as health details in injury claims",
+      "impact_if_wrong": "A lighter DPIA and residency burden for all options"
+    }
+  ],
+  "missing_data": [],
+  "verify": [
+    "EU AI Act risk-tier classification of an agent-assist RAG tool at a non-life insurer, and any applicable obligations and dates (legal counsel / DPO)",
+    "Whether GDPR special-category data or automated decision-making rules apply to ticket content (DPO)",
+    "Any vendor's EU hosting regions, sub-processors, certifications and training-on-data terms",
+    "Sector conduct and supervisory expectations for AI use at a Dutch or Belgian insurer (counsel / Sector Expert)"
+  ],
+  "calc_ids": []
+}

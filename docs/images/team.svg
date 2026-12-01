@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="hdr" x1="0" x2="1"><stop offset="0" stop-color="#0b2545"/><stop offset="1" stop-color="#13315c"/></linearGradient>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0b2545" flood-opacity="0.12"/></filter>
+  </defs>
+  <rect width="1200" height="640" rx="18" fill="#f6f7f9"/>
+  <rect width="1200" height="78" rx="18" fill="url(#hdr)"/><rect y="50" width="1200" height="28" fill="#13315c"/>
+  <text x="44" y="38" fill="#9fd8d2" font-size="13" letter-spacing="2">THE FIRM</text>
+  <text x="44" y="62" fill="#fff" font-size="22" font-weight="700">Who works on your question, and which model runs each role</text>
+
+  <!-- Partner -->
+  <g filter="url(#sh)"><rect x="420" y="100" width="360" height="74" rx="12" fill="#0b2545"/></g>
+  <text x="600" y="130" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">Engagement Partner</text>
+  <text x="600" y="154" text-anchor="middle" fill="#cfe9e6" font-size="13">main session · scopes, staffs, synthesizes, validates</text>
+  <g stroke="#9aa5b8" stroke-width="2" fill="none"><path d="M600 176 V200 H210 V222"/><path d="M600 200 H990 V222"/><path d="M600 200 V222"/></g>
+
+  <!-- Core -->
+  <rect x="44" y="222" width="332" height="250" rx="12" fill="#fff" stroke="#dfe3ea"/>
+  <text x="64" y="250" font-size="12" font-weight="700" fill="#13807a" letter-spacing="1.5">CORE TEAM · ALWAYS ON</text>
+  <g font-size="14" fill="#1d2433">
+    <rect x="64" y="266" width="292" height="56" rx="8" fill="#f6f7f9"/><text x="80" y="290" font-weight="700" fill="#0b2545">Strategy &amp; Value Lead</text><text x="80" y="310" font-size="12.5">Is this the right move, and what is it worth?</text>
+    <rect x="64" y="330" width="292" height="56" rx="8" fill="#f6f7f9"/><text x="80" y="354" font-weight="700" fill="#0b2545">Financial Analyst</text><text x="80" y="374" font-size="12.5">TCO, NPV, payback, only via calc.py</text>
+    <rect x="64" y="394" width="292" height="56" rx="8" fill="#f6f7f9"/><text x="80" y="418" font-weight="700" fill="#0b2545">Risk, Security &amp; Governance</text><text x="80" y="438" font-size="12.5">Risk register, pre-mortem, AI regulation</text>
+  </g>
+
+  <!-- Practices -->
+  <rect x="396" y="222" width="408" height="250" rx="12" fill="#fff" stroke="#13807a" stroke-width="2"/>
+  <text x="416" y="250" font-size="12" font-weight="700" fill="#13807a" letter-spacing="1.5">PRACTICE LEADS · AS NEEDED</text>
+  <g font-size="14" fill="#1d2433">
+    <rect x="416" y="266" width="180" height="88" rx="8" fill="#e6f3f1"/><text x="430" y="290" font-weight="700" fill="#0b2545">AI &amp; Data</text><text x="430" y="308" font-weight="700" fill="#0b2545">Insights</text><text x="430" y="330" font-size="12">data readiness, ML,</text><text x="430" y="346" font-size="12">metrics, experiments</text>
+    <rect x="606" y="266" width="180" height="88" rx="8" fill="#e6f3f1"/><text x="620" y="290" font-weight="700" fill="#0b2545">Platform</text><text x="620" y="308" font-weight="700" fill="#0b2545">Engineering</text><text x="620" y="330" font-size="12">cloud, IDP, DORA,</text><text x="620" y="346" font-size="12">SLOs, FinOps</text>
+    <rect x="416" y="364" width="180" height="88" rx="8" fill="#e6f3f1"/><text x="430" y="388" font-weight="700" fill="#0b2545">AI Advisory</text><text x="430" y="410" font-size="12">build/buy/RAG ladder,</text><text x="430" y="426" font-size="12">evals, governance,</text><text x="430" y="442" font-size="12">EU AI Act, NIST RMF</text>
+    <rect x="606" y="364" width="180" height="88" rx="8" fill="#e6f3f1"/><text x="620" y="388" font-weight="700" fill="#0b2545">Frontend &amp;</text><text x="620" y="406" font-weight="700" fill="#0b2545">Digital Experience</text><text x="620" y="428" font-size="12">rewrite vs strangle,</text><text x="620" y="444" font-size="12">Web Vitals, WCAG 2.2</text>
+  </g>
+
+  <!-- Specialists -->
+  <rect x="824" y="222" width="332" height="250" rx="12" fill="#fff" stroke="#dfe3ea"/>
+  <text x="844" y="250" font-size="12" font-weight="700" fill="#13807a" letter-spacing="1.5">SPECIALISTS</text>
+  <g font-size="14" fill="#1d2433">
+    <rect x="844" y="266" width="292" height="80" rx="8" fill="#f6f7f9"/><text x="860" y="290" font-weight="700" fill="#0b2545">Sector Expert</text><text x="860" y="310" font-size="12.5">persona written per engagement, e.g.</text><text x="860" y="328" font-size="12.5" font-style="italic">"former ops head, Dutch insurer"</text>
+    <rect x="844" y="356" width="292" height="94" rx="8" fill="#f6f7f9"/><text x="860" y="380" font-weight="700" fill="#0b2545">Research Analyst</text><text x="860" y="400" font-size="12.5">closes one data gap at a time:</text><text x="860" y="418" font-size="12.5">a dated, quoted source</text><text x="860" y="436" font-size="12.5">or NOT_FOUND, never a guess</text>
+  </g>
+
+  <!-- Red team -->
+  <rect x="44" y="492" width="1112" height="118" rx="12" fill="#fff" stroke="#b42318" stroke-width="2"/>
+  <text x="64" y="520" font-size="12" font-weight="700" fill="#b42318" letter-spacing="1.5">RED TEAM · REVIEWS EVERYTHING BEFORE THE CLIENT SEES IT</text>
+  <g font-size="14" fill="#1d2433">
+    <rect x="64" y="534" width="530" height="56" rx="8" fill="#fdf0ef"/><text x="80" y="558" font-weight="700" fill="#0b2545">Challenge Partner</text><text x="80" y="578" font-size="12.5">argues for the option the team rejected; finds the load-bearing assumption</text>
+    <rect x="606" y="534" width="530" height="56" rx="8" fill="#fdf0ef"/><text x="622" y="558" font-weight="700" fill="#0b2545">Quality Reviewer</text><text x="622" y="578" font-size="12.5">recomputes numbers, flags invented claims and contradictions</text>
+  </g>
+
+  <!-- model badges -->
+  <g font-size="11" font-weight="700" fill="#fff">
+    <rect x="296" y="230" width="66" height="20" rx="10" fill="#13807a"/><text x="329" y="244" text-anchor="middle">sonnet</text>
+    <rect x="724" y="230" width="66" height="20" rx="10" fill="#13807a"/><text x="757" y="244" text-anchor="middle">sonnet</text>
+    <rect x="1060" y="362" width="66" height="20" rx="10" fill="#6b4fbb"/><text x="1093" y="376" text-anchor="middle">haiku</text>
+    <rect x="1060" y="272" width="66" height="20" rx="10" fill="#13807a"/><text x="1093" y="286" text-anchor="middle">sonnet</text>
+    <rect x="518" y="540" width="62" height="20" rx="10" fill="#b7791f"/><text x="549" y="554" text-anchor="middle">opus</text>
+    <rect x="1060" y="540" width="66" height="20" rx="10" fill="#13807a"/><text x="1093" y="554" text-anchor="middle">sonnet</text>
+  </g>
+</svg>

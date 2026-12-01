@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG assistant: build, buy or wait - Executive Brief</title>
+<style>
+  :root {
+    --navy: #0b2545; --teal: #13807a; --ink: #1d2433; --muted: #5b6475;
+    --line: #dfe3ea; --bg: #f6f7f9; --card: #ffffff;
+    --high: #1f7a4d; --med: #b7791f; --low: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  header { background: var(--navy); color: #fff; padding: 40px 24px 32px; }
+  header .wrap, main { max-width: 960px; margin: 0 auto; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; opacity: .75; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 8px 0 12px; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 24px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 24px 28px; margin-bottom: 20px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--teal);
+    margin: 0 0 12px; }
+  .governing { font-size: 22px; line-height: 1.4; font-weight: 600; color: var(--navy); margin: 0; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px;
+    font-weight: 600; color: #fff; }
+  .badge.High { background: var(--high); } .badge.Medium { background: var(--med); }
+  .badge.Low { background: var(--low); }
+  .args { counter-reset: arg; list-style: none; padding: 0; margin: 0; }
+  .args li { counter-increment: arg; padding: 12px 0 12px 44px; position: relative;
+    border-top: 1px solid var(--line); }
+  .args li:first-child { border-top: 0; }
+  .args li::before { content: counter(arg); position: absolute; left: 0; top: 12px;
+    width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff;
+    text-align: center; line-height: 30px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #eef1f5; color: var(--navy); }
+  tr.total td { font-weight: 700; border-top: 2px solid var(--navy); }
+  .first-action { border-left: 5px solid var(--teal); }
+  .first-action p { font-size: 18px; font-weight: 600; margin: 0; }
+  details { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+  summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+  .muted { color: var(--muted); font-size: 14px; }
+  footer { max-width: 960px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+  @media print { body { background: #fff; } section { break-inside: avoid; } details { display: block; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Consulting Council &middot; Executive Brief</div>
+    <h1>Build an in-house RAG assistant, buy a vendor support copilot, wait a year, or pilot first?</h1>
+    <div class="meta">Insurance (motor and home, NL/BE) &middot; AI build vs buy vs RAG &middot; Practices: AI Advisory, Platform Engineering &middot; Full engagement (test run) &middot; 2026-12-01</div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>Governing thought</h2>
+    <p class="governing">Do not build now: run a two-to-three-week evidence sprint, then an eval-gated vendor pilot, and scale to a paid roll-out only if the pilot proves a net handling-time saving above the break-even level.</p>
+    <p class="muted">Overall confidence: <span class="badge Low">Low</span></p>
+  </section>
+
+  <section>
+    <h2>Recommendation</h2>
+    <p>Choose the pilot-then-buy path, on conditions. Proceed to the pilot only if a written vendor quote falls inside the modelled price band and the vendor shows EU processing, Dutch and French quality and a connector to your ticketing tool [A:A7]. Scale to all 45 agents only if the pilot measures a net saving at or above about 8.5% of handling time [E:C-004707]. Keep an in-house build as a year-2 option only if the pilot exposes gaps a vendor cannot close; it is the most expensive path [E:C-8e1e67].</p>
+  </section>
+
+  <section class="first-action">
+    <h2>Do this first</h2>
+    <p>This week: the Head of Support and CIO send a request for information to 3 shortlisted vendors and start labelling a stratified sample of recent tickets to measure the share answerable from policy documents.</p>
+  </section>
+
+  <section>
+    <h2>Why: three key arguments</h2>
+    <ol class="args"><li><strong>The prize is real but modest, and break-even is close to the base case.</strong> Handling costs about EUR 2,736,000 a year [E:C-f82ca8]. At the adopted 8% base net saving [A:A28], the 3-year result is roughly -29k for pilot-then-buy, -75k for buy and -128k for build [E:C-5c6910]; at 15% it is about +382k for pilot-then-buy [E:C-5c6910]. The measured saving decides the case, so it must be measured before money is committed.</li><li><strong>A build does not fit the window or the team.</strong> Like-for-like to the end of a pilot, a build takes about 26 weeks in the base case and 42 in the downside [E:C-ef082d], against a 26-week deadline [E:C-54f010]. Two ML engineers also leave no on-call redundancy and cannot own document curation [E:S1].</li><li><strong>Buying first is the most reversible move, and the durable assets are yours either way.</strong> A vendor pilot can go live in about 23 weeks in the base case [E:C-85a9ed] and its year-one cost of 95k to 200k fits the budget in every scenario [E:C-52b0c9]. The eval set, a clean versioned corpus and the ticket taxonomy keep their value under any option [E].</li></ol>
+  </section>
+
+  <section>
+    <h2>Options scoring</h2>
+    <table><tr><th>Criterion (weight)</th><th>Build</th><th>Buy</th><th>Wait</th><th>Hybrid (pilot then buy)</th></tr><tr><td>Value (25)</td><td>3</td><td>3.5</td><td>1</td><td>3.5</td></tr><tr><td>Speed (20)</td><td>2</td><td>4</td><td>1</td><td>4</td></tr><tr><td>Cost (20)</td><td>2</td><td>3</td><td>5</td><td>3 (corrected from 4)</td></tr><tr><td>Risk and compliance (20)</td><td>3</td><td>3</td><td>4</td><td>4</td></tr><tr><td>Control (15)</td><td>5</td><td>2</td><td>2</td><td>3</td></tr><tr><td><strong>Weighted total</strong></td><td><strong>2.9</strong></td><td><strong>3.175</strong></td><td><strong>2.55</strong></td><td><strong>3.525</strong></td></tr></table>
+    <p class="muted">Median of consultant scores, computed by calc.py score_matrix [E:C-e344cf]. Hybrid's Cost score was lowered from 4 to 3 on Quality Reviewer advice; it wins both with and without the correction [E:C-1c267f] and no 10-point weight shift changes the winner [E:C-e344cf].</p>
+  </section>
+
+  <section>
+    <h2>Risks and mitigations</h2>
+    <table><tr><th>Risk</th><th>Likelihood / impact</th><th>Mitigation</th><th>Early warning</th></tr><tr><td>Wrong policy answer from a superseded policy version</td><td>Medium / High</td><td>Version-keyed retrieval, mandatory clause citations, human in the loop</td><td>Agent override rate, eval failures</td></tr><tr><td>Vendor cannot meet EU processing, NL/FR quality or ticketing integration</td><td>Medium / High</td><td>Written RFI answers and a demo on 20 real questions before any contract</td><td>RFI gaps, demo failures</td></tr><tr><td>Saving below break-even</td><td>Medium / High</td><td>Pilot with a holdout group and written kill criteria</td><td>Pilot AHT trend at week 4</td></tr><tr><td>Works council and DPIA delay the timeline</td><td>Medium / Medium</td><td>Start consultation and DPIA in week 1, in parallel</td><td>No consultation date set</td></tr><tr><td>Lock-in at renewal</td><td>Medium / Medium</td><td>Short pilot term, data and eval export rights, exit clause</td><td>Renewal uplift, missing export</td></tr></table>
+  </section>
+
+  <section>
+    <h2>Assumptions to validate</h2>
+    <table><tr><th>Assumption</th><th>Cheapest test</th><th>Kill criterion</th></tr><tr><td>Net handling-time saving 3% / 8% / 15% [A:A28]</td><td>Pilot with holdout group</td><td>Measured net saving below break-even level (C-004707)</td></tr><tr><td>Vendor licence within the modelled band [A:A7]</td><td>Written quote via RFI</td><td>Quote above the modelled downside band</td></tr><tr><td>Enough tickets are answerable from policy documents [A:A20]</td><td>Label a stratified ticket sample</td><td>Share clearly below the modelled downside</td></tr><tr><td>Policy PDFs are text-based with identifiable current versions [A:A1]</td><td>Corpus audit of a sample</td><td>Mostly scanned or unversioned documents: fix the corpus first</td></tr><tr><td>Phase one stays agent-facing [A:A3]</td><td>Written scope decision</td><td>Any push to customer-facing use triggers a new review</td></tr></table>
+  </section>
+
+  <section>
+    <h2>30 / 60 / 90-day plan</h2>
+    <table><tr><th>Period</th><th>Actions (owner)</th><th>Output</th></tr><tr><td>Days 1-30</td><td>RFI to 3 vendors (CIO); ticket sample labelling (Head of Support); corpus audit (product owners); start DPIA and works-council consultation (DPO, HR)</td><td>Quotes, ticket-share measurement, audit report, consultation date</td></tr><tr><td>Days 31-60</td><td>Choose vendor if gates pass (CIO); build the labelled eval set and acceptance thresholds (Head of Support, ML engineers)</td><td>Signed short-term pilot contract; eval set with thresholds</td></tr><tr><td>Days 61-90</td><td>Pilot go-live preparation with a subset of agents and a holdout group (ML engineers, team leads)</td><td>Pilot running or a documented stop decision</td></tr></table>
+  </section>
+
+  <section>
+    <h2>Where the team disagreed</h2>
+    <ul><li>Three consultants built different value models (Strategy, AI Advisory, Finance). Resolved by adopting one driver set on Quality Reviewer advice [A:A28].</li><li>AI Advisory judged a build infeasible with two engineers [E:S1]; Platform found spare capacity in the base case [E:C-acb5b4]. Resolved in favour of caution: the base-case build lands exactly on the deadline [E:C-ef082d].</li><li>Risk scored Hybrid above Buy only on reversibility; noted, since exit terms can also be negotiated in a Buy contract [E].</li></ul>
+  </section>
+
+  <section>
+    <h2>Red Team challenges</h2>
+    <ul><li><strong>Challenge Partner:</strong> the team confirmed rather than tested the hypothesis, and a cheaper 'wait-plus' path was missing. Adopted: the evidence sprint is now the first phase, and the pilot is gated on it.</li><li><strong>Quality Reviewer:</strong> Hybrid's cost advantage holds only if the year-2 decision is to stay with a vendor; a pilot-then-build path costs 630k to 720k [E:C-88ed71]. Adopted: Hybrid is recast as pilot-then-buy, and Hybrid's Cost score was corrected. Overall evidence quality was rated Weak, which sets the overall confidence to Low.</li><li>Rejected: none.</li></ul>
+  </section>
+
+  <section>
+    <h2>Verify before acting</h2>
+    <p class="muted">Time-sensitive facts (prices, versions, regulations, vendor capabilities) to confirm with a primary source before committing.</p>
+    <ul><li>Any vendor's EU hosting regions, sub-processors, certifications and training-on-data terms [K]</li><li>Azure and LLM token prices for a RAG build [K]</li><li>Azure region and EU data residency availability for chosen services [K]</li><li>Azure service quotas and prices for the Build design [K]</li><li>Current model, vendor and pricing landscape for agent-assist products [K]</li><li>Dutch and Belgian conduct-regulator and ombudsman expectations on information provided to customers and on AI use [K]</li><li>EU AI Act applicability and risk tier for agent-assist in insurance [K]</li><li>EU AI Act risk-tier classification and applicable dates [K]</li><li>EU AI Act risk-tier classification of an agent-assist RAG tool at a non-life insurer, and any applicable obligations and dates (legal counsel / DPO) [K]</li><li>Engineer cost for the 2 ML engineers [K]</li><li>Language-handling capability of any shortlisted vendor (NL/FR) [K]</li><li>Realistic handling-time savings benchmarks for agent-assist tools [K]</li><li>Sector conduct and supervisory expectations for AI use at a Dutch or Belgian insurer (counsel / Sector Expert) [K]</li><li>Vendor Dutch and Flemish language quality and ticketing-tool integration availability [K]</li><li>Vendor EU data residency, data-processing and no-training terms [K]</li><li>Vendor copilot licence price per agent and implementation fees [K]</li><li>Vendor copilot ticketing-tool connectors, SLAs, certifications and regions [K]</li><li>Whether GDPR special-category data or automated decision-making rules apply to ticket content (DPO) [K]</li><li>Which Azure services offer managed retrieval, model hosting and private networking, and their feature availability [K]</li><li>Which vendor support copilots exist and their policy-document grounding features [K]</li><li>Works-council consultation requirements for monitoring/AI tools in NL and BE [K]</li></ul>
+  </section>
+
+  <section>
+    <h2>Data gaps and limitations</h2>
+    <ul><li>No workstream returned insufficient data as its overall status, but these inputs are missing and every cost and value driver is therefore an assumption: ticket mix by type, month and language; vendor quotes; the ticketing tool; Azure landing-zone status; works-council status; document versioning.</li><li>Official vendor prices could not be found by the Research Analyst [F:S2].</li><li>Not costed in any option: document curation, policy-admin integration, DPIA, penetration testing and eval-set creation.</li></ul>
+  </section>
+
+  <section>
+    <h2>What would change this recommendation</h2>
+    <ul><li>A measured pilot saving well above the base case, or a quote at the low end of the band: move straight to a full roll-out.</li><li>A ticket sample showing few policy-answerable tickets, or vendors failing the NL/FR or integration tests: stop, and fix the corpus and process first.</li><li>A clean, single-version policy corpus with a policy-admin API: reopen the build option for year 2.</li></ul>
+    <p class="muted">Specialist referrals: legal counsel for the EU AI Act classification and conduct rules; the DPO for the DPIA and the lawful basis for using ticket data; the CISO for vendor security review and penetration testing; HR for works-council consultation.</p>
+  </section>
+
+  <section>
+    <h2>Evidence register</h2>
+    <table><tr><th>ID</th><th>Type</th><th>Content</th></tr><tr><td>S1</td><td>client_message</td><td>200-person NL/BE motor and home insurer; 45 support agents; ~40,000 tickets/month; AHT 9 min; EUR 38/h loaded agent cost; ~3,000 policy PDFs; options build RAG / buy vendor copilot / wait a year; EUR 400k year-one budget; 2 ML engineers; Azure; GDPR; live within 6 months.</td></tr><tr><td>S2</td><td>clarification</td><td>Official per-agent prices for support-copilot add-ons: NOT_FOUND (official pricing pages unreachable; third-party figures conflicted).</td></tr><tr><td>A1</td><td>assumption</td><td>Policy PDFs are text-based (not scanned images) and the current versions can be identified.</td></tr><tr><td>A2</td><td>assumption</td><td>The EUR 400k year-one budget must cover both one-off and running costs.</td></tr><tr><td>A3</td><td>assumption</td><td>The assistant is agent-facing (helps support agents), not customer-facing, in phase one.</td></tr><tr><td>A4</td><td>assumption</td><td>Net handling time saved after adoption is 4% / 8% / 15% (downside/base/upside)</td></tr><tr><td>A5</td><td>assumption</td><td>Build one-off cost is EUR 180k / 250k / 400k</td></tr><tr><td>A6</td><td>assumption</td><td>Build run cost is EUR 90k / 120k / 180k per year (Azure, LLM calls, engineer time)</td></tr><tr><td>A7</td><td>assumption</td><td>Buy one-off cost is EUR 40k / 60k / 100k and licence is EUR 120k / 180k / 260k per year</td></tr><tr><td>A8</td><td>assumption</td><td>Hybrid pilot costs EUR 25k-60k one-off plus 70k-140k in year one, then Buy-level run cost in years 2-3; no in-house Build included</td></tr><tr><td>A9</td><td>assumption</td><td>Year-one value ramp is 20% for Build, 40% for Buy and 15% for Hybrid, then 100% in years 2-3</td></tr><tr><td>A10</td><td>assumption</td><td>Time saved is valued at the EUR 38/h loaded cost; no assumption on cash realisation</td></tr><tr><td>A11</td><td>assumption</td><td>Build task durations: landing zone and security 4 weeks, ingestion 4, retrieval and evals 8, ticketing integration 8, DPIA and pen test 4, pilot 6, hardening 3 (base); downside and upside as in the scenario run</td></tr><tr><td>A12</td><td>assumption</td><td>Vendor procurement plus security review takes 8 weeks base (4 to 14)</td></tr><tr><td>A13</td><td>assumption</td><td>The ticketing tool offers a documented API or extension point for an assistant sidebar</td></tr><tr><td>A14</td><td>assumption</td><td>An approved Azure landing zone exists and both ML engineers are full-time on this work</td></tr><tr><td>A15</td><td>assumption</td><td>Support tickets contain personal data and some special-category data such as health details in injury claims</td></tr><tr><td>A16</td><td>assumption</td><td>Policy versions per product span several years and some customers remain on old conditions</td></tr><tr><td>A17</td><td>assumption</td><td>Peak-month ticket volume is 1.5x to 2x the monthly average</td></tr><tr><td>A18</td><td>assumption</td><td>A material share of Belgian tickets is in French</td></tr><tr><td>A19</td><td>assumption</td><td>A works council exists and must be consulted on the tool</td></tr><tr><td>A20</td><td>assumption</td><td>30-65% of tickets (base 50%) are answerable or assistable from policy documents</td></tr><tr><td>A21</td><td>assumption</td><td>Handling time on assisted tickets falls 10-30% (base 20%)</td></tr><tr><td>A22</td><td>assumption</td><td>Freed agent capacity is valued at the EUR 38/h loaded rate</td></tr><tr><td>A23</td><td>assumption</td><td>Handling-time saving on assisted tickets is 5% to 20%, base 12%</td></tr><tr><td>A24</td><td>assumption</td><td>40% to 80% of tickets, base 60%, are answerable from policy documents</td></tr><tr><td>A25</td><td>assumption</td><td>Policy PDFs contain multiple product, year and endorsement versions that need version control</td></tr><tr><td>A26</td><td>assumption</td><td>A labelled eval set can be built within weeks by existing staff</td></tr><tr><td>A27</td><td>assumption</td><td>The client will set acceptance thresholds before the pilot</td></tr><tr><td>A28</td><td>assumption</td><td>Single net handling-time saving driver adopted by the Partner on Quality Reviewer advice: 3% downside / 8% base / 15% upside, net of adoption; replaces the separate value models (A4, A20-A21, A23-A24). Unsourced; the pilot must measure it.</td></tr></table>
+    <p class="muted">Guardrail check: passed with 0 errors after 1 fix loop; 47 warnings (8 in quoted consultant text, 39 ledger basis IDs from before the --by flag existed)</p>
+  </section>
+
+  <section>
+    <h2>Engagement detail</h2>
+    <details><summary>Problem statement (SCQ) and success criteria</summary><p>Situation, complication and key question as in the workpapers. Options: Build, Buy, Wait, Hybrid (added by the Partner). Criteria weights: Value 25, Speed 20, Cost 20, Risk and compliance 20, Control 15.</p></details>
+    <details><summary>Issue tree and starting hypothesis</summary><ul><li>Q1 Value</li><li>Q2 Economics</li><li>Q3 Feasibility</li><li>Q4 Risk and compliance</li><li>Q5 Strategy</li></ul><p>Starting hypothesis: Hybrid wins. It survived on ranking, but only as pilot-then-buy.</p></details>
+    <details><summary>Frameworks applied</summary><p>Value tree and Jobs-to-be-Done; TCO, ROI, scenarios and sensitivity; AI approach ladder and eval plan; build/buy/partner and Well-Architected; risk matrix, pre-mortem and EU AI Act screening; insurance sector playbook.</p></details>
+    <details><summary>AI Advisory Lead: RAG-rung agent-assist with a human in the loop is sufficient. Buy or Hybrid reaches a measurable quality gate fastest. The capability is mostly a commodity, but the eval set and corpus are worth owning. The case favours Hybrid with an eval gate.</summary><p>Full report in workstreams/ai-advisory-lead.md</p></details><details><summary>Financial Analyst: Value is about EUR 110k/219k/410k per year (downside/base/upside) and no option pays back in 3 years in base; Hybrid has the lowest cost and smallest downside, so it is favoured, conditional on a measured net saving of roughly 9-10% or more.</summary><p>Full report in workstreams/financial-analyst.md</p></details><details><summary>Platform Engineering Lead: Build misses the 26-week window in base and downside cases with 2 ML engineers; a vendor copilot pilot fits in the base case, favouring Hybrid.</summary><p>Full report in workstreams/platform-engineering-lead.md</p></details><details><summary>Risk, Security &amp; Governance Advisor: Hybrid has the lowest controllable risk: an agent-facing, human-in-the-loop, gated pilot with a short term and exit rights. Buy has the highest lock-in and processor risk; Build has the highest delivery and accuracy risk for a 2-person ML team.</summary><p>Full report in workstreams/risk-governance-advisor.md</p></details><details><summary>Sector Expert: Hybrid fits insurance support reality: agent-facing, eval-gated pilot. Plan underplays peak seasonality, policy versioning, bilingual BE and works-council timing.</summary><p>Full report in workstreams/sector-expert.md</p></details><details><summary>Strategy &amp; Value Lead: Value case is real but modest (base about 7,200 hours or EUR 274k a year gross); in-house RAG is a commodity, so buy-then-decide (Hybrid) is favoured, subject to pilot evidence.</summary><p>Full report in workstreams/strategy-value-lead.md</p></details>
+  </section>
+</main>
+
+<footer>
+  Generated by the Consulting Council skill for Claude Code. This is decision
+  support, not legal, tax, medical, security-assessment or investment advice.
+  Claim tags: F = fact with source ID (S#), E = estimate (C- IDs come from the
+  deterministic calculation ledger), A = assumption (A#), K = general knowledge.
+  Full workpapers: <code>workpapers.md</code> in this folder.
+</footer>
+</body>
+</html>
