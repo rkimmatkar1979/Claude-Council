@@ -1,3 +1,6 @@
 engagements/
 .DS_Store
 *.skill
+__pycache__/
+.mypy_cache/
+.ruff_cache/

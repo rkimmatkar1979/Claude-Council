@@ -1,6 +1,8 @@
 # Framework Library
 
-Pick 4-6 frameworks per engagement. Start from the decision type, then adjust
+Pick 4-6 frameworks per engagement. All quantitative frameworks (TCO, NPV,
+ROI, unit economics, scoring, sensitivity) are executed with `scripts/calc.py`,
+never by hand. Start from the decision type, then adjust
 for the sector. Each framework must answer part of the key question; if you
 cannot say which sub-question it answers, drop it.
 
@@ -19,6 +21,14 @@ cannot say which sub-question it answers, drop it.
 | Go-to-market / growth | Customer segmentation, channel economics (CAC by channel), funnel analysis, 4Ps/7Ps | Jobs-to-be-Done, positioning map, AARRR metrics |
 | Strategy / positioning | Where-to-play / How-to-win, Five Forces, SWOT (only as a summary), positioning map | Blue Ocean (ERRC grid), Three Horizons, core competence |
 | Turnaround / crisis | Cash runway, 13-week cash flow, Pareto of losses, stakeholder map | Scenario planning, triage matrix, reversibility test |
+| AI use-case selection / AI strategy | Use-case value x feasibility x risk matrix, AI maturity assessment, ROI scenarios | Three Horizons, NIST AI RMF (map), change management |
+| AI build vs buy vs RAG vs fine-tune | Approach ladder (prompt, RAG, agents, fine-tune, train), eval plan, inference unit economics (`calc.py`) | TCO (`calc.py tco`), vendor lock-in analysis, data-protection review |
+| AI governance / compliance | NIST AI RMF, EU AI Act risk tiers, ISO/IEC 42001 controls, risk matrix | RACI for accountability, incident response plan |
+| Data platform / analytics modernization | Data maturity (DAMA-DMBOK), use-case value/feasibility, TCO, metric tree | 6Rs migration, CRISP-DM, build vs buy |
+| Cloud migration / platform architecture | 6Rs of migration, Well-Architected pillars, TCO with scenarios, critical path | FinOps lifecycle, STRIDE, strangler fig |
+| Internal developer platform / DevEx | Team Topologies (platform as product), DORA metrics, platform maturity, build vs buy | SLO / error budgets, developer survey, adoption funnel |
+| Frontend rewrite / modernization | Strangler-fig vs rewrite, rendering-strategy matrix, Core Web Vitals baseline, team-skills fit | HEART, design system maturity, performance budget |
+| Digital experience / conversion | HEART, Jobs-to-be-Done, funnel analysis, WCAG 2.2 audit | Experiment design (A/B), Core Web Vitals |
 | Personal career / finance | Weighted decision matrix, opportunity cost, downside protection, reversibility test | Expected value with ranges, skills/market fit, regret minimization |
 
 ## Framework notes
@@ -59,4 +69,31 @@ Short reminders on how to apply each one well. Avoid the common misuses.
   1-5 with reasons, weighted totals, plus a weight-sensitivity check.
 - **Blue Ocean / ERRC grid**: Eliminate, Reduce, Raise, Create versus the industry norm.
 - **Three Horizons**: H1 defend the core, H2 build emerging, H3 create options.
+- **Approach ladder (AI)**: prompt engineering, then RAG, then tools/agents,
+  then fine-tuning, then training. Justify each rung with an eval that the
+  rung below failed.
+- **Eval plan**: test set from real tasks, acceptance threshold per metric,
+  human review sample, regression on every change.
+- **Use-case value x feasibility x risk**: score each candidate 1-5 on each
+  axis with `calc.py score_matrix`; start top-right with low risk.
+- **NIST AI RMF**: Govern, Map, Measure, Manage. Use it to structure the risk
+  workstream for any AI decision.
+- **EU AI Act risk tiers**: classify the use case (prohibited, high-risk,
+  transparency obligations, minimal). Classification and dates go on the Verify list.
+- **6Rs of migration**: classify each workload: rehost, replatform, refactor,
+  repurchase, retire, retain.
+- **Well-Architected pillars**: reliability, security, cost, performance,
+  operational excellence, sustainability. Score options against each.
+- **DORA four keys**: deployment frequency, lead time, change failure rate,
+  time to restore. Baseline before and target after.
+- **Team Topologies**: stream-aligned, platform, enabling and complicated-subsystem
+  teams; check cognitive load.
+- **SLO / error budget**: define the user-facing reliability target before
+  choosing infrastructure.
+- **Strangler fig**: replace a legacy system piece by piece behind a routing
+  layer; prefer it to big-bang rewrites.
+- **Rendering-strategy matrix**: CSR / SSR / SSG / ISR / islands against SEO,
+  personalization, data freshness, infrastructure cost and team skills.
+- **HEART**: happiness, engagement, adoption, retention, task success, each
+  with goals, signals and metrics.
 - **Kotter's 8 steps**: for decisions whose main risk is people adopting the change.

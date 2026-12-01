@@ -1,16 +1,27 @@
 # Consulting Council
 
-**A Claude Code skill that turns one AI answer into a full consulting engagement.**
+**A Claude Code skill that runs your technology and business decisions through
+a simulated AI consultancy, with guardrails enforced in code.**
 
-Ask Claude a hard business question and you usually get one confident opinion.
-Consulting Council handles it the way a strategy firm would. It scopes the
-problem, picks the frameworks that fit your industry, staffs a team of
-specialist consultants who work independently, has a Red Team tear their work
-apart, and hands you a partner-grade recommendation. The recommendation comes
-with an options scoring matrix, risks, the assumptions you need to test, and a
-30/60/90-day plan.
+Ask Claude a hard question and you usually get one confident opinion. Consulting
+Council handles it the way a technology consultancy would. An Engagement Partner
+scopes the problem, picks the frameworks that fit your field, and staffs
+specialists from four practices to work independently:
 
-It runs entirely inside Claude Code. No API keys, no external services, nothing to install beyond the skill folder.
+- AI & Data Insights
+- Platform Engineering
+- AI Advisory
+- Frontend & Digital Experience
+
+A Red Team then audits their work, and you get a recommendation you can defend
+in front of a board, an architecture review or an auditor.
+
+Unlike a plain prompt, its accuracy rules are **enforced by scripts**. Numbers
+come from a deterministic calculator, every claim has to point to a source, and
+a validator blocks the report until it does.
+
+Runs inside Claude Code. No API keys, no external services, no package installs.
+It only needs Python 3.9+.
 
 ---
 
@@ -20,168 +31,176 @@ It runs entirely inside Claude Code. No API keys, no external services, nothing 
  Your question
       │
       ▼
- ┌──────────────────────┐   SCQ problem statement, options, success criteria,
- │ 1. Intake & scoping  │   up to 3 clarifying questions if something critical is missing
- └──────────┬───────────┘
-            ▼
- ┌──────────────────────┐   sector playbook (critical factors, failure modes, metrics)
- │ 2. Field & frameworks│   + 4-6 frameworks matched to the decision type
- └──────────┬───────────┘
-            ▼
- ┌──────────────────────┐   MECE sub-questions + a starting hypothesis
- │ 3. Issue tree        │   to prove or disprove
- └──────────┬───────────┘
-            ▼
- ┌──────────────────────────────────────────────────────────────┐
- │ 4. Workstreams (in parallel, independent)                    │
- │  Strategy · Market & Customer · Finance · Operations ·       │
- │  Risk & Regulatory · Sector Expert (custom per engagement)   │
- └──────────┬───────────────────────────────────────────────────┘
-            ▼
- ┌──────────────────────┐   Challenge Partner: attacks the logic, steelmans the alternative
- │ 5. Red Team          │   Quality Reviewer: recomputes numbers, flags unsupported claims
- └──────────┬───────────┘
-            ▼
- ┌──────────────────────┐   Pyramid Principle: answer first, 3 arguments, evidence
- │ 6. Partner synthesis │
- └──────────┬───────────┘
-            ▼
-   executive-brief.html  +  workpapers.md
+ 1. Intake ─────────── redact PII & secrets → evidence register (S1, S2, …)
+      │                SCQ problem statement, options, weighted success criteria
+      ▼                ≤ 3 clarifying questions if something critical is missing
+ 2. Classify ───────── client sector + decision type + practices involved
+      │                → sector & practice playbooks, 4-6 frameworks
+      ▼
+ 3. Issue tree ─────── MECE sub-questions + a starting hypothesis to test
+      │
+      ▼
+ 4. Workstreams ────── up to 6 consultants in parallel (sonnet)
+      │                Strategy & Value · Finance · Risk, Security & Governance
+      │                + practice leads: AI & Data · Platform · AI Advisory · Frontend
+      ▼                each returns a report + a strict JSON handoff
+ 5. Close gaps ─────── INSUFFICIENT_DATA → ask you, or a researcher with sourced,
+      │                dated answers (haiku), or disclose the gap; never guess
+      ▼
+ 6. Red Team ───────── Challenge Partner (opus) attacks the logic
+      │                Quality Reviewer (sonnet) recomputes numbers, hunts hallucinations
+      ▼
+ 7. Synthesis ──────── Pyramid Principle; options scored by calc.py, not by feel
+      │
+      ▼
+ 8. Validate ───────── guardrails.py check: blocks release until every claim is bound
+      │
+      ▼
+ executive-brief.html  +  workpapers.md  +  evidence.json  +  calc-ledger.jsonl
 ```
 
-## What makes it more accurate than asking once
+## Guardrails
 
-- **Every claim is tagged.** Each claim is marked as a fact from you or your
-  files `[F]`, general knowledge `[K]`, an estimate with its reasoning shown
-  `[E]`, or an assumption `[A]`. Consultants are forbidden from inventing
-  statistics or sources.
-- **Numbers come with formulas and ranges.** Every calculation shows its inputs,
-  and estimates are given as ranges rather than precise-looking guesses.
-- **An auditor checks the math.** The Quality Reviewer recomputes the figures and
-  catches contradictions between consultants, for example Finance assuming 5%
-  churn while Market assumes 2%.
-- **Hypothesis testing, not confirmation.** The team states a starting answer and
-  tries to break it. The Challenge Partner builds the best case for the option
-  the team is leaning against.
-- **Confidence is honest.** Overall confidence is set by the weakest argument
-  carrying the recommendation, not by an average.
-- **It tells you what would change the answer.** Every brief lists the assumptions
-  to test, the cheapest way to test each one, and the result that should make you stop.
+| Guardrail | What it does | Enforced by |
+| --- | --- | --- |
+| **Zero LLM math** | Agents never do arithmetic in text. TCO, NPV, IRR, ROI, payback, unit economics, sensitivity, scenarios and the scoring matrix all run in `calc.py`. Every result gets a stable ID in a ledger. | `scripts/calc.py`, validator |
+| **Claim-to-source binding** | Every claim is tagged: `[F:S2]` fact with a source, `[E:C-3fa9c1]` calculated estimate, `[A:A1]` assumption, `[K]` general knowledge. Unknown IDs fail validation. | `guardrails.py check` |
+| **Number matching** | If a sentence cites a calculation, its numbers must match that calculation's output. | `guardrails.py check` |
+| **Structured handoffs** | Consultants return a JSON handoff with status, confidence, tagged claims, 1-5 scores, assumptions and missing data. | `guardrails.py check` |
+| **Abstention over guessing** | Consultants return `INSUFFICIENT_DATA` instead of making things up. Gaps get answered by you, by a sourced researcher, or disclosed. A hidden gap fails validation. | protocol + validator |
+| **PII & secret redaction** | Emails, phone numbers, cards, IBANs, SSNs, API keys, tokens, private keys and connection strings are redacted before agents see them, and deliverables are scanned again. | `guardrails.py redact` |
+| **Tool whitelisting** | Consultants can only read files and run the calculator. Only the researcher can browse. No agent can write files. | `agents/*.md` |
+| **Budget & circuit breakers** | At most 10 agent runs per full engagement (4 in quick mode) and at most 2 validator fix loops. After that it delivers with the gaps disclosed. | `guardrails.py budget` |
+| **Cost-aware model routing** | Sonnet for workstreams, Haiku for research, Opus only for the Challenge Partner. | `agents/*.md`, SKILL.md |
+| **Verify-before-acting list** | Fast-changing facts are listed for you to confirm instead of being stated as fact: model prices, cloud prices, versions, benchmarks, regulation dates. | protocol + brief section |
 
-## Adapts to your field
+## The practices
 
-The skill classifies your **sector** and your **decision type**, then loads
-the matching playbook and frameworks.
+| Practice | Typical questions | Frameworks it brings |
+| --- | --- | --- |
+| **AI & Data Insights** | Is our data ready? Which analytics/ML use case first? Warehouse or lakehouse? | Data maturity (DAMA-DMBOK), value/feasibility matrix, metric trees, CRISP-DM, experiment design |
+| **Platform Engineering** | Build an internal developer platform? Kubernetes or PaaS? Cloud migration? Cut cloud spend? | DORA metrics, Team Topologies, Well-Architected, 6Rs, FinOps, SLOs, TCO |
+| **AI Advisory** | Where to use GenAI? Build vs buy vs RAG vs fine-tune? AI governance and compliance? | Approach ladder, eval plans, inference unit economics, NIST AI RMF, ISO/IEC 42001, EU AI Act risk tiers |
+| **Frontend & Digital Experience** | Rewrite or refactor? Which rendering strategy? Design system? Micro-frontends? | Strangler fig, rendering-strategy matrix, Core Web Vitals, WCAG 2.2, HEART |
 
-| Sectors with built-in playbooks | Decision types |
-| --- | --- |
-| Technology / SaaS | Market entry & expansion |
-| Retail, e-commerce & consumer | Pricing |
-| Healthcare & life sciences | New product / launch |
-| Financial services & fintech | Build vs buy vs partner |
-| Manufacturing & supply chain | Investment & capital allocation |
-| Professional services & agencies | M&A & partnerships |
-| Food, beverage & hospitality | Organization, hiring & talent |
-| Energy & climate | Operations & cost reduction |
-| Education & EdTech | Go-to-market & growth |
-| Public sector & nonprofit | Strategy & positioning |
-| Real estate & construction | Turnaround & crisis |
-| Personal career & finance | Personal career & finance |
+A core team is always staffed:
 
-If your sector isn't listed, the skill writes a playbook for it on the fly.
+- **Strategy & Value Lead**
+- **Financial Analyst**, who works only through `calc.py`
+- **Risk, Security & Governance Advisor**
 
-The framework library covers 30+ tools. Among them: Porter's Five Forces,
-PESTLE, TAM/SAM/SOM, unit economics, NPV/IRR and sensitivity analysis,
-Jobs-to-be-Done, Ansoff, McKinsey 7S, value chain, build/buy/partner,
-pre-mortem, Blue Ocean, Three Horizons and weighted decision matrices. Each one
-is used only when it answers part of your question.
+A **Sector Expert** joins when industry factors matter. There are 12
+built-in industry playbooks, among them SaaS, fintech, healthcare, retail,
+manufacturing and public sector.
 
 ## Install
 
-You need [Claude Code](https://docs.claude.com/en/docs/claude-code). Clone the
-skill into your skills folder:
+You need [Claude Code](https://docs.claude.com/en/docs/claude-code) and Python 3.9+.
+
+Clone the skill into your skills folder:
 
 ```bash
 git clone https://github.com/rkimmatkar1979/Claude-Council.git ~/.claude/skills/consulting-council
 ```
 
-Start a new Claude Code session and the skill is available.
+Then install the agent definitions. This enforces each agent's tool list and model:
+
+```bash
+mkdir -p ~/.claude/agents && cp ~/.claude/skills/consulting-council/agents/*.md ~/.claude/agents/
+```
+
+Start a new Claude Code session. The skill still works without the agent
+files, but tool restrictions then rely on the prompts alone.
 
 ## Usage
 
-Describe the decision in plain language, with as much context as you have:
-
 ```
-Consult on this: we're a 12-person B2B SaaS company in Germany doing €1.8M ARR
-selling to mid-size logistics firms. Should we expand into the UK next year or
-go deeper in DACH with a second product? We have ~€600k to invest.
+Consult on this: we're a 200-person insurer. Support handles 40k tickets a month.
+Should we build our own RAG assistant on our policy documents, buy a vendor
+copilot, or wait a year? Budget ~€400k, two ML engineers, EU customers.
 ```
 
-Other ways to trigger it:
+More examples:
 
-- `Run the consulting council on our pricing: €49/month flat vs usage-based.`
-- `Bring in the consultants: should I open a second restaurant location or add catering?`
-- `Give me a consulting view: build our own logistics or partner with a 3PL?`
-- `Quick read: should I take the product manager offer or stay in engineering?`
+- `Run the consulting council: move our 30 services from VMs to Kubernetes or to a managed PaaS?`
+- `Bring in the consultants: rewrite our AngularJS customer portal in React, or strangle it page by page?`
+- `Give me a consulting view: which 3 of these 12 AI use cases should we fund first?`
+- `Quick read: do we need a design system for 3 product teams?`
 
-Say **"quick"** or **"rough cut"** for a lighter engagement. That means 3
-consultants and no separate Red Team, in about 1-3 minutes instead of 3-6.
+Say **"quick"** for 3 consultants and no separate Red Team.
 
-**Tips for sharper output**
-
-- Give numbers: revenue, costs, budget, team size, timeline.
-- Name your constraints and how much risk you can take.
-- Keep a `CLAUDE.md` or `docs/` folder in the project. The skill reads relevant
-  files and cites them.
-- If the brief comes back thin, the framing was probably thin. Add context and run it again.
+**For sharper output** give real numbers: budget, team size, volumes, current
+costs and timelines. Say how sensitive your data is and how much risk you can
+take. If you have docs in the project (`CLAUDE.md`, `docs/`, architecture
+notes), the skill reads the relevant ones and cites them.
 
 ## What you get
 
-Each engagement writes a folder at `./engagements/<timestamp>-<slug>/`:
+Each engagement writes `./engagements/<timestamp>-<slug>/`:
 
-- **`executive-brief.html`** is a clean, printable brief. It contains the
-  governing thought, the recommendation, a "do this first" action, three key
-  arguments, the options scoring matrix, risks, assumptions to validate, the
-  30/60/90-day plan, team disagreements, Red Team challenges, and collapsible
-  workstream detail.
-- **`workpapers.md`** is the full audit trail. It holds the scoping, the
-  frameworks used, the issue tree, every consultant's report, the Red Team
-  reviews, and which corrections were adopted or rejected.
+| File | Contents |
+| --- | --- |
+| `executive-brief.html` | Governing thought, recommendation, "do this first", three key arguments, options scoring, risks, assumptions to validate, 30/60/90-day plan, disagreements, Red Team challenges, verify-before-acting list, data gaps, evidence register |
+| `workpapers.md` | Full audit trail: scoping, staffing, issue tree, every workstream report, gap handling, Red Team, corrections adopted or rejected, and the validator result |
+| `evidence.json` | Every source (S#) and assumption (A#) |
+| `calc-ledger.jsonl` | Every calculation with its inputs, outputs and stable ID |
+| `workstreams/` | Each consultant's report and JSON handoff |
 
-The brief opens automatically on macOS, Linux, WSL and Windows.
+## The calculator
+
+The scripts can also be used on their own:
+
+```bash
+python3 scripts/calc.py list
+python3 scripts/calc.py tco '{"years":3,"rate":0.08,"options":{"Build":{"upfront":250000,"annual":120000},"Buy":{"upfront":20000,"annual":[150000,160000,170000]}}}'
+python3 scripts/calc.py score_matrix '{"weights":{"Cost":40,"Speed":30,"Control":30},"scores":{"Build":{"Cost":2,"Speed":2,"Control":5},"Buy":{"Cost":4,"Speed":5,"Control":2}}}'
+python3 scripts/guardrails.py redact notes.txt
+```
 
 ## Repository layout
 
 ```
-consulting-council/
-├── SKILL.md                          Engagement workflow (the skill entry point)
+├── SKILL.md                        Engagement workflow (skill entry point)
+├── agents/                         Tool-restricted agent definitions (consultant, reviewer, researcher)
 ├── references/
-│   ├── team.md                       Consultant roles and prompt wrapper
-│   ├── accuracy-protocol.md          Claim tagging, ranges, confidence, output format
-│   ├── framework-library.md          Frameworks by decision type + how to apply them
-│   ├── sector-playbooks.md           Critical factors, failure modes, metrics per sector
-│   ├── red-team.md                   Challenge Partner and Quality Reviewer prompts
-│   └── synthesis.md                  Partner synthesis output contract
-└── assets/templates/
-    ├── executive-brief.html          HTML brief template
-    └── workpapers.md                 Markdown audit-trail template
+│   ├── team.md                     Roster, staffing rules, model routing, prompt wrapper
+│   ├── accuracy-protocol.md        Claim tags, zero-math rule, abstention, JSON handoff
+│   ├── practice-playbooks.md       AI & Data, Platform, AI Advisory, Frontend
+│   ├── sector-playbooks.md         12 industry playbooks
+│   ├── framework-library.md        Frameworks by decision type + how to apply them
+│   ├── red-team.md                 Challenge Partner and Quality Reviewer
+│   └── synthesis.md                Partner synthesis output contract
+├── scripts/
+│   ├── calc.py                     Deterministic calculator + ledger
+│   └── guardrails.py               Redaction, budget breaker, deliverable validator
+├── assets/templates/               Executive brief (HTML) and workpapers (Markdown)
+└── tests/                          Unit and guardrail tests (stdlib unittest)
 ```
 
-Everything is plain Markdown and HTML, so you can add your own sector playbooks
-or frameworks by editing the reference files.
+Run the tests with `python3 -m unittest discover -s tests -v`.
+
+## Limitations
+
+- The guardrails check structure and binding: that every claim points to a
+  source and every number to a calculation. They cannot prove a cited source
+  says what the claim says. The Quality Reviewer checks that, and you should
+  too for anything important.
+- Agent tool lists are enforced only when the `agents/` files are installed.
+- Without web tools, research gaps cannot be closed automatically. They are
+  disclosed instead.
 
 ## When not to use it
 
 - Factual questions with one right answer.
-- Writing, coding or creative tasks.
-- Low-stakes choices. A full engagement is overkill for picking a font.
-- When you have already decided and want applause. The Red Team exists to spoil that.
+- Writing or coding tasks.
+- Low-stakes choices.
+- Decisions you've already made and only want validated.
 
 ## Disclaimer
 
 Consulting Council is a decision-support tool. It is not a substitute for
-professional legal, tax, medical, financial or investment advice. Where a
-decision touches those areas, the brief names the specialist to consult.
+professional legal, tax, medical, security-assessment, financial or investment
+advice. Where a decision touches those areas, the brief names the specialist to consult.
 
 ## License
 

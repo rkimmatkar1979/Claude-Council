@@ -4,15 +4,22 @@
 - **Mode:** {{MODE}}
 - **Sector:** {{SECTOR}}
 - **Decision type:** {{DECISION_TYPE}}
+- **Practices involved:** {{PRACTICES}}
 - **Overall confidence:** {{CONFIDENCE}}
 
-## 1. Client request (verbatim)
+## 1. Client request (redacted)
 
 > {{CLIENT_REQUEST}}
 
-## 2. Sources used
+Redactions applied: {{REDACTIONS}}
 
+## 2. Evidence register
+
+### Sources
 {{SOURCES}}
+
+### Assumptions
+{{ASSUMPTIONS}}
 
 ## 3. Scoping
 
@@ -42,6 +49,9 @@
 ### Frameworks selected (and who applied them)
 {{FRAMEWORKS}}
 
+### Staffing (role, model, reason)
+{{STAFFING}}
+
 ### Sector Expert persona
 {{SECTOR_EXPERT_PERSONA}}
 
@@ -54,6 +64,12 @@
 ## 6. Workstream reports
 
 {{WORKSTREAM_REPORTS}}
+
+### Gap handling (INSUFFICIENT_DATA items and how each was resolved)
+{{GAP_HANDLING}}
+
+### Calculation ledger summary (ID, label, key result)
+{{CALCULATIONS}}
 
 ## 7. Red Team
 
@@ -70,8 +86,14 @@
 
 {{SYNTHESIS}}
 
+## 9. Guardrail validation
+
+{{VALIDATION}}
+
+Agent budget used: {{BUDGET}}
+
 ---
 
-*Claim tags: [F] fact from client or cited file, [K] general knowledge,
-[E] estimate with shown reasoning, [A] assumption. This is decision support,
-not legal, tax, medical or investment advice.*
+*Claim tags: F = fact with a source ID (S#), E = estimate (C- IDs come from
+the calculation ledger), A = assumption (A#), K = general knowledge. This is
+decision support, not legal, tax, medical, security-assessment or investment advice.*

@@ -1,52 +1,65 @@
 # Partner Synthesis
 
 The Engagement Partner (the main session) writes this. It is the product the
-client pays for. Write it so a busy executive can read the first screen and act.
+client pays for: a busy executive should be able to read the first screen and act.
 
 ## Steps before writing
 
-1. Apply the Quality Reviewer's corrections you agree with. Note any you reject.
-2. Build the **options scoring matrix**: for each option and criterion, take the
-   scores from the consultants who rated it (ignore "n/a"), use the median, and
-   adjust only with a written reason. Multiply by the criterion weights and sum.
-3. Decide whether the starting hypothesis survived. Say so either way.
-4. Set the **overall confidence** (High / Medium / Low) as the weakest link among
-   the arguments that carry the recommendation, not the average.
+1. **Apply corrections.** Adopt the Quality Reviewer's corrections you agree
+   with; replace superseded calc IDs. Record any you reject and why.
+2. **Remove or downgrade** every claim flagged as a suspected hallucination
+   unless you can bind it to the evidence register.
+3. **Score deterministically.** Collect each consultant's `scores` from the
+   JSON handoffs into lists per option and criterion (drop nulls) and run:
+   ```
+   python3 {SKILL_DIR}/scripts/calc.py score_matrix '{"weights": {...}, "scores": {...}}' \
+     --ledger {ENGAGEMENT_DIR}/calc-ledger.jsonl --label "Options scoring matrix"
+   ```
+   Use the result as is: winner, totals, and `weight_flips`. If you disagree
+   with the winner, do not edit the numbers. Explain the override in
+   "Where the team disagreed" and lower the confidence.
+4. **Hypothesis.** Say whether the starting hypothesis survived.
+5. **Confidence.** The overall confidence is the *lowest* confidence among the
+   three key arguments, lowered one more level if the scoring matrix is not
+   robust to 10-point weight shifts or a load-bearing assumption is untested.
+6. **Decide or abstain.** If the unresolved `INSUFFICIENT_DATA` gaps are
+   load-bearing for the choice between options, do not force a winner.
+   Deliver a **conditional recommendation** ("If X holds, choose A; if not, B")
+   and make closing the gap the first action.
 
 ## Output contract
 
-Produce these sections in this order. They map onto the placeholders in the
-HTML and Markdown templates.
+Produce these sections in this order (they map onto the template placeholders):
 
-1. **Governing thought**: one sentence, the answer. Not a summary of the process.
-2. **Recommendation**: the chosen option, with any conditions ("Go, provided
-   that..."). 2-4 sentences.
-3. **Key arguments**: exactly three, each a full-sentence claim followed by
-   2-3 lines of the strongest evidence (with [F]/[E]/[A] tags).
-4. **Options scoring matrix**: criteria (with weights) as rows, options as
-   columns, weighted totals at the bottom. Add a one-line note if the
-   winner changes under a plausible change in weights.
-5. **Where the team disagreed**: each real disagreement, both sides, and how
-   you resolved it. If you could not resolve it, say what evidence would.
-6. **Red Team challenges**: the strongest challenge and how the
-   recommendation answers it. Rejected corrections and the reason.
-7. **Risks and mitigations**: top 3-5 from the risk register, each with
-   likelihood, impact, mitigation, and early warning signal.
-8. **Assumptions to validate**: the 3-5 assumptions the recommendation rests
-   on, ranked by how much they matter, each with the cheapest test the client
-   could run and a kill criterion ("if fewer than 20 of 100 prospects agree to
-   a paid pilot, stop").
-9. **30/60/90-day plan**: concrete actions with an owner role and a measurable
-   output for each period. The first action must be doable this week.
-10. **Confidence and what would change it**: the overall confidence level and
-    the specific evidence that would flip the recommendation.
-11. **Specialist referrals**: if the decision touches legal, tax, regulatory,
-    medical or investment matters, name which professional to consult and on
-    what question. Omit the section if not applicable.
+1. **Governing thought**: one sentence, the answer.
+2. **Recommendation**: the chosen (or conditional) option with conditions. 2-4 sentences.
+3. **Do this first**: one concrete action doable this week, with an owner role.
+4. **Key arguments**: exactly three. Each is a full-sentence claim plus 2-3
+   lines of the strongest evidence, every line tagged.
+5. **Options scoring matrix**: from `score_matrix`: criteria (weights) as rows,
+   options as columns, weighted totals, the calc ID, and one line on robustness.
+6. **Risks and mitigations**: top 3-5 with likelihood, impact, mitigation,
+   early-warning signal.
+7. **Assumptions to validate**: the 3-5 the recommendation rests on, ranked,
+   each with the cheapest test and a kill criterion.
+8. **30/60/90-day plan**: actions with owner role and measurable output.
+9. **Where the team disagreed**: both sides and your resolution, or what
+   evidence would resolve it.
+10. **Red Team challenges**: the strongest challenge and the answer to it;
+    corrections adopted and rejected.
+11. **Verify before acting**: every item from the consultants' `verify` lists,
+    deduplicated, each with where to check it.
+12. **Data gaps and limitations**: every unresolved `INSUFFICIENT_DATA` item
+    (use the word "insufficient"), plus remaining validator warnings if the
+    fix-loop budget ran out. Write "None" if there are none.
+13. **What would change this recommendation**: the specific evidence that would flip it.
+14. **Specialist referrals**: legal, tax, security, regulatory or financial
+    professionals to consult and on what question, when applicable.
+15. **Evidence register**: the list of sources (S#) and assumptions (A#).
 
 ## Style
 
-- Answer first, then the reasoning. No throat-clearing.
-- Plain language. Define any jargon the first time.
-- Numbers as ranges where uncertain. Every number traceable to a workstream.
-- No praise of the client's idea and no hedging filler. Be direct.
+- Answer first. No throat-clearing, no praise of the idea, no filler hedges.
+- Plain language; define jargon on first use.
+- Every number carries a tag; computed numbers carry a calc ID.
+- Never "guaranteed", "risk-free", "will definitely". The validator flags them.
