@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!--
+  Consulting Council - executive brief template.
+  Replace every {{PLACEHOLDER}}. Placeholders ending in _HTML take HTML
+  fragments (lists, tables, <details> blocks); all others take plain text that
+  must be HTML-escaped. Delete this comment in the generated file.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} - Executive Brief</title>
+<style>
+  :root {
+    --navy: #0b2545; --teal: #13807a; --ink: #1d2433; --muted: #5b6475;
+    --line: #dfe3ea; --bg: #f6f7f9; --card: #ffffff;
+    --high: #1f7a4d; --med: #b7791f; --low: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  header { background: var(--navy); color: #fff; padding: 40px 24px 32px; }
+  header .wrap, main { max-width: 960px; margin: 0 auto; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; opacity: .75; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 8px 0 12px; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 24px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 24px 28px; margin-bottom: 20px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--teal);
+    margin: 0 0 12px; }
+  .governing { font-size: 22px; line-height: 1.4; font-weight: 600; color: var(--navy); margin: 0; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px;
+    font-weight: 600; color: #fff; }
+  .badge.High { background: var(--high); } .badge.Medium { background: var(--med); }
+  .badge.Low { background: var(--low); }
+  .args { counter-reset: arg; list-style: none; padding: 0; margin: 0; }
+  .args li { counter-increment: arg; padding: 12px 0 12px 44px; position: relative;
+    border-top: 1px solid var(--line); }
+  .args li:first-child { border-top: 0; }
+  .args li::before { content: counter(arg); position: absolute; left: 0; top: 12px;
+    width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff;
+    text-align: center; line-height: 30px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #eef1f5; color: var(--navy); }
+  tr.total td { font-weight: 700; border-top: 2px solid var(--navy); }
+  .first-action { border-left: 5px solid var(--teal); }
+  .first-action p { font-size: 18px; font-weight: 600; margin: 0; }
+  details { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+  summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+  .muted { color: var(--muted); font-size: 14px; }
+  footer { max-width: 960px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+  @media print { body { background: #fff; } section { break-inside: avoid; } details { display: block; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Consulting Council &middot; Executive Brief</div>
+    <h1>{{KEY_QUESTION}}</h1>
+    <div class="meta">{{SECTOR}} &middot; {{DECISION_TYPE}} &middot; {{MODE}} &middot; {{DATE}}</div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>Governing thought</h2>
+    <p class="governing">{{GOVERNING_THOUGHT}}</p>
+    <p class="muted">Overall confidence: <span class="badge {{CONFIDENCE}}">{{CONFIDENCE}}</span></p>
+  </section>
+
+  <section>
+    <h2>Recommendation</h2>
+    <p>{{RECOMMENDATION}}</p>
+  </section>
+
+  <section class="first-action">
+    <h2>Do this first</h2>
+    <p>{{FIRST_ACTION}}</p>
+  </section>
+
+  <section>
+    <h2>Why: three key arguments</h2>
+    <ol class="args">{{KEY_ARGUMENTS_HTML}}</ol>
+  </section>
+
+  <section>
+    <h2>Options scoring</h2>
+    {{SCORING_TABLE_HTML}}
+    <p class="muted">{{SCORING_NOTE}}</p>
+  </section>
+
+  <section>
+    <h2>Risks and mitigations</h2>
+    {{RISKS_TABLE_HTML}}
+  </section>
+
+  <section>
+    <h2>Assumptions to validate</h2>
+    {{ASSUMPTIONS_TABLE_HTML}}
+  </section>
+
+  <section>
+    <h2>30 / 60 / 90-day plan</h2>
+    {{PLAN_TABLE_HTML}}
+  </section>
+
+  <section>
+    <h2>Where the team disagreed</h2>
+    {{DISAGREEMENTS_HTML}}
+  </section>
+
+  <section>
+    <h2>Red Team challenges</h2>
+    {{RED_TEAM_HTML}}
+  </section>
+
+  <section>
+    <h2>What would change this recommendation</h2>
+    {{CHANGE_TRIGGERS_HTML}}
+    {{REFERRALS_HTML}}
+  </section>
+
+  <section>
+    <h2>Engagement detail</h2>
+    <details><summary>Problem statement (SCQ) and success criteria</summary>{{SCOPING_HTML}}</details>
+    <details><summary>Issue tree and starting hypothesis</summary>{{ISSUE_TREE_HTML}}</details>
+    <details><summary>Frameworks applied</summary>{{FRAMEWORKS_HTML}}</details>
+    {{WORKSTREAMS_HTML}}
+  </section>
+</main>
+
+<footer>
+  Generated by the Consulting Council skill for Claude Code. This is decision
+  support, not legal, tax, medical or investment advice. Claims are tagged
+  [F] fact, [K] general knowledge, [E] estimate, [A] assumption. Full
+  workpapers: <code>workpapers.md</code> in this folder.
+</footer>
+</body>
+</html>
